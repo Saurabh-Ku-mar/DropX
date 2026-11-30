@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useState, useEffect} from 'react';
+import React, {createContext, useContext, useState, useEffect, useCallback} from 'react';
 
 export type Language = 'en' | 'hi';
 
@@ -10,6 +10,7 @@ const translations = {
       receive: 'Receive Files',
       howItWorks: 'How It Works',
       privacy: 'Privacy',
+      blog: 'Guides',
       history: 'History',
       about: 'About',
       startSharing: 'Start Sharing',
@@ -100,6 +101,7 @@ const translations = {
       receive: 'फ़ाइल प्राप्त करें',
       howItWorks: 'यह कैसे काम करता है',
       privacy: 'गोपनीयता',
+      blog: 'गाइड',
       history: 'इतिहास',
       about: 'परिचय',
       startSharing: 'शेयरिंग शुरू करें',
@@ -190,35 +192,53 @@ type Dictionary = typeof translations.en;
 interface I18nContextValue {
   lang: Language;
   setLang: (lang: Language) => void;
+  localizePath: (path: string, targetLang?: Language) => string;
   t: Dictionary;
 }
 
 const I18nContext = createContext<I18nContextValue>({
   lang: 'en',
   setLang: () => {},
+  localizePath: (p) => p,
   t: translations.en,
 });
 
 export const I18nProvider: React.FC<{children: React.ReactNode}> = ({children}) => {
   const [lang, setLangState] = useState<Language>(() => {
     if (typeof window === 'undefined') return 'en';
+    if (window.location.pathname === '/hi' || window.location.pathname.startsWith('/hi/')) {
+      return 'hi';
+    }
     const saved = window.localStorage.getItem('dropx_lang');
     return saved === 'hi' ? 'hi' : 'en';
   });
 
-  const setLang = (next: Language) => {
+  const setLang = useCallback((next: Language) => {
     setLangState(next);
     if (typeof window !== 'undefined') {
       window.localStorage.setItem('dropx_lang', next);
     }
-  };
+  }, []);
+
+  const localizePath = useCallback(
+    (path: string, targetLang?: Language) => {
+      const effectiveLang = targetLang ?? lang;
+      const clean = path.startsWith('/hi/') ? path.slice(3) : path === '/hi' ? '/' : path;
+      if (effectiveLang === 'hi') {
+        if (clean.startsWith('/session/')) return clean;
+        return clean === '/' ? '/hi' : `/hi${clean}`;
+      }
+      return clean || '/';
+    },
+    [lang]
+  );
 
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
 
   return (
-    <I18nContext.Provider value={{lang, setLang, t: translations[lang] as Dictionary}}>
+    <I18nContext.Provider value={{lang, setLang, localizePath, t: translations[lang] as Dictionary}}>
       {children}
     </I18nContext.Provider>
   );

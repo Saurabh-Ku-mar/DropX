@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /session/
-Disallow: /api/
-
-Sitemap: /sitemap.xml

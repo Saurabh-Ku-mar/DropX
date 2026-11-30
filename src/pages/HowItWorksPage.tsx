@@ -1,11 +1,13 @@
 import React from 'react';
 import {Link} from 'react-router-dom';
-import {ArrowRight, Cpu, Globe, HardDrive, Lock, Server, Smartphone, Wifi} from 'lucide-react';
+import {ArrowRight, Globe, HardDrive, Lock, Server, Smartphone, Wifi} from 'lucide-react';
+import {Breadcrumbs} from '../components/Breadcrumbs';
 import {DiagnosticsCard} from '../components/DiagnosticsCard';
 
 export const HowItWorksPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-5xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+      <Breadcrumbs items={[{label: 'Home', to: '/'}, {label: 'How It Works'}]} />
       <div>
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
           How DROPX Works

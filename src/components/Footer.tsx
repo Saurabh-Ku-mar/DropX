@@ -4,12 +4,12 @@ import {useI18n} from '../lib/i18n';
 import {DropxLogo} from './DropxLogo';
 
 export const Footer: React.FC = () => {
-  const {t} = useI18n();
+  const {localizePath, t} = useI18n();
 
   return (
     <footer className="border-t border-slate-200 bg-slate-50/70 pb-20 lg:pb-10 dark:border-slate-800/80 dark:bg-[#070B14]">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>
             <DropxLogo />
             <p className="mt-2.5 text-sm font-medium text-slate-700 dark:text-[#F8FAFC]">
@@ -20,27 +20,39 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600 dark:text-[#94A3B8]">
-            <Link to="/send" className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+          <div className="grid grid-cols-2 gap-x-10 gap-y-2.5 text-sm text-slate-600 sm:grid-cols-3 dark:text-[#94A3B8]">
+            <Link to={localizePath('/send')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
               {t.nav.send}
             </Link>
-            <Link to="/receive" className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+            <Link to={localizePath('/receive')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
               {t.nav.receive}
             </Link>
-            <Link to="/history" className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
-              {t.nav.history}
+            <Link to={localizePath('/blog')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              Guides &amp; Blog
             </Link>
-            <Link to="/how-it-works" className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+            <Link to={localizePath('/how-it-works')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
               {t.nav.howItWorks}
             </Link>
-            <Link to="/privacy" className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+            <Link to={localizePath('/security')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              Security
+            </Link>
+            <Link to={localizePath('/file-handling')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              File Handling
+            </Link>
+            <Link to={localizePath('/privacy')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
               {t.nav.privacy}
             </Link>
-            <Link to="/terms" className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+            <Link to={localizePath('/terms')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
               Terms
             </Link>
-            <Link to="/about" className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+            <Link to={localizePath('/about')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
               {t.nav.about}
+            </Link>
+            <Link to={localizePath('/contact')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              Contact
+            </Link>
+            <Link to={localizePath('/history')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              {t.nav.history}
             </Link>
           </div>
         </div>
