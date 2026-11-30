@@ -1,0 +1,6 @@
+{
+  "name": "DROPX — Share Directly. Stay Private.",
+  "description": "Share large files directly between devices using DROPX. Fast peer-to-peer file transfers, QR sharing, no cloud file storage, and privacy-focused technology.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
