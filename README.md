@@ -56,3 +56,12 @@ npm start        # Runs NODE_ENV=production node server.ts
    - Same Wi-Fi, mobile hotspot, different ISPs, and different states
    - Direct WebRTC (`host` / `srflx`) and TURN relay fallback
    - Multi-GB streaming, multi-file/folder transfer, mid-transfer disconnect, SHA-256 verification, expired session, wrong password, and mobile viewport responsiveness.
+
+
+## Local + Online CSC Mode
+
+DROPX can run as a local LAN instance on a Windows CSC computer while retaining the existing public Vercel + Render deployment for online transfers. In Local Network Mode, session signaling uses the local server's same-origin `/ws` endpoint and generated QR links point to the local host. Online mode continues to use the configured `VITE_SIGNALING_URL` (Render).
+
+See [Windows CSC local network setup](tools/dropx-local/README.md) for installation, router, QR, and data-usage instructions. A PowerShell helper is available at `tools/dropx-local/Start-DropX-Local.ps1`.
+
+**Important:** The local instance must be built and hosted on the CSC computer. Selecting Local Network Mode on the public Vercel website does not create a local server. Test with the CSC router and two devices before relying on it in production.

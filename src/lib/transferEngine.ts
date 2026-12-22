@@ -115,11 +115,15 @@ export function checkWebRtcSupport(): {supported: boolean; reason?: string} {
   return {supported: true};
 }
 
-export function getSignalingWebSocketUrl(): string {
-  const configured = import.meta.env.VITE_SIGNALING_URL as string | undefined;
-  if (configured && configured.trim()) {
-    return configured.trim();
+export function getSignalingWebSocketUrl(mode: TransferMode = 'long-distance'): string {
+  // Local mode must use the CSC computer's LAN-hosted signaling server.
+  // Long-distance mode keeps the existing Render WebSocket endpoint.
+  if (mode === 'local') {
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${window.location.host}/ws`;
   }
+  const configured = import.meta.env.VITE_SIGNALING_URL as string | undefined;
+  if (configured && configured.trim()) return configured.trim();
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${window.location.host}/ws`;
 }
@@ -316,7 +320,7 @@ export class SenderTransferEngine {
       return;
     }
 
-    const wsUrl = getSignalingWebSocketUrl();
+    const wsUrl = getSignalingWebSocketUrl(this.options.mode);
     const ws = new WebSocket(wsUrl);
     this.ws = ws;
 
@@ -975,19 +979,22 @@ export class ReceiverTransferEngine {
   private state: ReceiverProgressState;
   private onStateChange: (state: ReceiverProgressState) => void;
   private deviceName: string;
+  private mode: TransferMode;
 
   constructor(
     sessionId: string,
     deviceName: string,
-    onStateChange: (state: ReceiverProgressState) => void
+    onStateChange: (state: ReceiverProgressState) => void,
+    mode: TransferMode = 'long-distance'
   ) {
     this.deviceName = deviceName;
     this.onStateChange = onStateChange;
+    this.mode = mode;
     this.state = {
       status: 'joining',
       sessionId,
       senderDeviceName: 'Sender Device',
-      mode: 'long-distance',
+      mode,
       e2eeEnabled: false,
       connectionPath: 'detecting',
       files: [],
@@ -1020,7 +1027,7 @@ export class ReceiverTransferEngine {
       return;
     }
 
-    const ws = new WebSocket(getSignalingWebSocketUrl());
+    const ws = new WebSocket(getSignalingWebSocketUrl(this.mode));
     this.ws = ws;
 
     ws.onopen = () => {

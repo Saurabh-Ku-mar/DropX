@@ -46,7 +46,7 @@ interface TransferContextValue {
 
   // Receiver state
   receiverState: ReceiverProgressState | null;
-  joinSession: (sessionId: string, password?: string) => void;
+  joinSession: (sessionId: string, password?: string, preferredMode?: TransferMode) => void;
   submitReceiverPassword: (password: string) => void;
   pauseReceive: () => void;
   resumeReceive: () => void;
@@ -56,15 +56,17 @@ interface TransferContextValue {
 
 const TransferContext = createContext<TransferContextValue | null>(null);
 
-function buildShareUrl(sessionId: string): string {
+function buildShareUrl(sessionId: string, mode: TransferMode): string {
+  // LAN QR codes must point to the CSC computer's local origin, never the public Vercel URL.
   const configured = import.meta.env.VITE_APP_URL as string | undefined;
   const origin =
-    configured && configured.trim()
-      ? configured.trim().replace(/\/+$/, '')
-      : typeof window !== 'undefined'
-        ? window.location.origin
-        : '';
-  return `${origin}/session/${sessionId}`;
+    mode === 'local' || typeof window === 'undefined'
+      ? (typeof window !== 'undefined' ? window.location.origin : '')
+      : configured && configured.trim()
+        ? configured.trim().replace(/\/+$/, '')
+        : window.location.origin;
+  const query = mode === 'local' ? '?mode=local' : '';
+  return `${origin}/session/${sessionId}${query}`;
 }
 
 export const TransferProvider: React.FC<{children: React.ReactNode}> = ({children}) => {
@@ -163,7 +165,7 @@ export const TransferProvider: React.FC<{children: React.ReactNode}> = ({childre
               mode,
               e2eeEnabled: opts.e2eeEnabled,
               hasPassword: Boolean(opts.password),
-              shareUrl: buildShareUrl(sessionId),
+              shareUrl: buildShareUrl(sessionId, mode),
             });
           },
           onSessionRegenerated: ({sessionId, expiresAt}) => {
@@ -173,7 +175,7 @@ export const TransferProvider: React.FC<{children: React.ReactNode}> = ({childre
                     ...prev,
                     sessionId,
                     expiresAt,
-                    shareUrl: buildShareUrl(sessionId),
+                    shareUrl: buildShareUrl(sessionId, mode),
                   }
                 : null
             );
@@ -209,7 +211,7 @@ export const TransferProvider: React.FC<{children: React.ReactNode}> = ({childre
   const regenerateSessionCode = useCallback(() => senderEngineRef.current?.regenerateCode(), []);
 
   const joinSession = useCallback(
-    (rawSessionId: string, password?: string) => {
+    (rawSessionId: string, password?: string, preferredMode?: TransferMode) => {
       const cleaned = rawSessionId.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (!cleaned) return;
 
@@ -218,13 +220,14 @@ export const TransferProvider: React.FC<{children: React.ReactNode}> = ({childre
         receiverEngineRef.current = null;
       }
 
+      const receiveMode = preferredMode || mode;
       const engine = new ReceiverTransferEngine(cleaned, deviceName, (nextState) => {
         setReceiverState({...nextState});
-      });
+      }, receiveMode);
       receiverEngineRef.current = engine;
       engine.connect(password);
     },
-    [deviceName]
+    [deviceName, mode]
   );
 
   const submitReceiverPassword = useCallback((password: string) => {
