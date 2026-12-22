@@ -6,6 +6,7 @@ import {
   Download,
   KeyRound,
   Link2,
+  Printer,
   QrCode,
   ShieldAlert,
   ShieldCheck,
@@ -15,7 +16,44 @@ import {useTransfer} from '../context/TransferContext';
 import {extractSessionIdFromInput, formatBytes} from '../lib/format';
 import {useI18n} from '../lib/i18n';
 import {FilePreviewThumb} from './FilePreviewThumb';
+
 import {QRScannerModal} from './QRScannerModal';
+
+function openPdfPrintDialog(url: string, fileName: string): void {
+  // Open the window synchronously from the click handler so popup blockers
+  // do not treat the print window as an unsolicited popup.
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    window.open(url, '_blank');
+    return;
+  }
+
+  printWindow.opener = null;
+  printWindow.document.title = `Print - ${fileName}`;
+  printWindow.document.body.style.margin = '0';
+  printWindow.document.body.style.background = '#525659';
+
+  const frame = printWindow.document.createElement('iframe');
+  frame.title = fileName;
+  frame.src = url;
+  frame.style.border = '0';
+  frame.style.width = '100vw';
+  frame.style.height = '100vh';
+  frame.onload = () => {
+    // Give the browser PDF viewer a moment to finish rendering before
+    // requesting its native print dialog.
+    window.setTimeout(() => {
+      try {
+        frame.contentWindow?.focus();
+        frame.contentWindow?.print();
+      } catch {
+        // Some browsers isolate their built-in PDF viewer. The PDF remains
+        // open in the new tab so the operator can use its Print control.
+      }
+    }, 500);
+  };
+  printWindow.document.body.appendChild(frame);
+}
 
 export const ReceivePanel: React.FC = () => {
   const {t} = useI18n();
@@ -270,14 +308,28 @@ export const ReceivePanel: React.FC = () => {
                       </div>
 
                       {completed?.downloadUrl ? (
-                        <a
-                          href={completed.downloadUrl}
-                          download={completed.name}
-                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 dark:bg-[#22C55E] dark:text-[#070B14]"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>Save</span>
-                        </a>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {completed.verified &&
+                            (completed.type === 'application/pdf' || completed.name.toLowerCase().endsWith('.pdf')) && (
+                              <button
+                                type="button"
+                                onClick={() => openPdfPrintDialog(completed.downloadUrl!, completed.name)}
+                                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-500 dark:bg-[#2563EB] cursor-pointer"
+                                aria-label={`Print ${completed.name}`}
+                              >
+                                <Printer className="h-3.5 w-3.5" />
+                                <span>Print</span>
+                              </button>
+                            )}
+                          <a
+                            href={completed.downloadUrl}
+                            download={completed.name}
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 dark:bg-[#22C55E] dark:text-[#070B14]"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>Save</span>
+                          </a>
+                        </div>
                       ) : (
                         <span className="text-xs font-medium text-slate-400">
                           {receiverState.currentFileName === f.name ? 'Active' : 'Queued'}
