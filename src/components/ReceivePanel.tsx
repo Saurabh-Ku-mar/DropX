@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   AlertCircle,
   Bell,
@@ -67,6 +67,61 @@ export const ReceivePanel: React.FC = () => {
   const [notifyState, setNotifyState] = useState<string>(
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
   );
+  const [printToken, setPrintToken] = useState(() => {
+    try { return localStorage.getItem('dropx-print-token') || ''; } catch { return ''; }
+  });
+  const [autoPrint, setAutoPrint] = useState(() => {
+    try { return localStorage.getItem('dropx-auto-print') === 'true'; } catch { return false; }
+  });
+  const [printCopies, setPrintCopies] = useState(1);
+  const [printColor, setPrintColor] = useState<'color' | 'monochrome'>('monochrome');
+  const [printPaper, setPrintPaper] = useState('A4');
+  const [printDuplex, setPrintDuplex] = useState(false);
+  const [printStatus, setPrintStatus] = useState('');
+  const submittedPrintIds = useRef(new Set<string>());
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('dropx-print-token', printToken);
+      localStorage.setItem('dropx-auto-print', String(autoPrint));
+    } catch {}
+  }, [printToken, autoPrint]);
+
+  useEffect(() => {
+    if (!autoPrint || !printToken.trim() || !receiverState) return;
+    const ready = receiverState.receivedFiles.filter((file) =>
+      file.verified && file.downloadUrl &&
+      (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) &&
+      !submittedPrintIds.current.has(file.id)
+    );
+    for (const file of ready) {
+      submittedPrintIds.current.add(file.id);
+      void (async () => {
+        try {
+          const pdf = await (await fetch(file.downloadUrl!)).blob();
+          const response = await fetch('http://127.0.0.1:17321/print', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${printToken.trim()}`,
+              'Content-Type': 'application/pdf',
+              'X-File-Name': encodeURIComponent(file.name),
+              'X-Print-Copies': String(printCopies),
+              'X-Print-Color': printColor,
+              'X-Print-Paper': printPaper,
+              'X-Print-Duplex': String(printDuplex),
+            },
+            body: pdf,
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Print submission failed.');
+          setPrintStatus(`Submitted ${file.name} to the printer queue.`);
+        } catch (error) {
+          submittedPrintIds.current.delete(file.id);
+          setPrintStatus(error instanceof Error ? error.message : 'Could not reach the local print agent.');
+        }
+      })();
+    }
+  }, [autoPrint, printToken, receiverState, printCopies, printColor, printPaper, printDuplex]);
 
   const handleConnectCode = (e: React.FormEvent) => {
     e.preventDefault();
@@ -264,6 +319,44 @@ export const ReceivePanel: React.FC = () => {
               <span>{receiverState.error}</span>
             </div>
           )}
+
+          {/* Windows DropX Print settings */}
+          <div className="space-y-3 rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-900 dark:text-[#F8FAFC]">DropX Print · Windows CSC</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">Verified PDFs can be sent to the paired Windows computer automatically.</p>
+            </div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-[#94A3B8]">
+              Local agent pairing token
+              <input type="password" value={printToken} onChange={(e) => setPrintToken(e.target.value)} placeholder="Paste token from agent-token.txt" autoComplete="off"
+                className="mt-1.5 min-h-[42px] w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-[#0B1220] dark:text-[#F8FAFC]" />
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs text-slate-600 dark:text-slate-300">Copies
+                <select value={printCopies} onChange={(e) => setPrintCopies(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm dark:border-slate-700 dark:bg-[#0B1220]">
+                  {[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <label className="text-xs text-slate-600 dark:text-slate-300">Colour
+                <select value={printColor} onChange={(e) => setPrintColor(e.target.value as 'color' | 'monochrome')} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm dark:border-slate-700 dark:bg-[#0B1220]">
+                  <option value="monochrome">Black &amp; white</option><option value="color">Colour</option>
+                </select>
+              </label>
+              <label className="text-xs text-slate-600 dark:text-slate-300">Paper
+                <select value={printPaper} onChange={(e) => setPrintPaper(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm dark:border-slate-700 dark:bg-[#0B1220]">
+                  <option>A4</option><option>A5</option><option>Letter</option><option>Legal</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2 self-end pb-2 text-xs text-slate-600 dark:text-slate-300">
+                <input type="checkbox" checked={printDuplex} onChange={(e) => setPrintDuplex(e.target.checked)} /> Double-sided
+              </label>
+            </div>
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
+              <input type="checkbox" checked={autoPrint} onChange={(e) => setAutoPrint(e.target.checked)} disabled={!printToken.trim()} /> Auto-print verified PDFs
+            </label>
+            {printStatus && <p role="status" className="text-xs text-cyan-700 dark:text-cyan-300">{printStatus}</p>}
+            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Keep the Windows DropX Print Agent running. Only verified PDFs are sent. Do not enable this on a public/shared receiver unless the agent is paired with the correct CSC station.</p>
+          </div>
 
           {/* Incoming / Received Files List */}
           {receiverState.files.length > 0 && (
