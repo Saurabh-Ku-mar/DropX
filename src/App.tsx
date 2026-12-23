@@ -5,6 +5,7 @@ import {Header} from './components/Header';
 import {CscProvider} from './context/CscContext';
 import {TransferProvider} from './context/TransferContext';
 import {BLOG_ARTICLES} from './data/blogArticles';
+import {SEO_LANDING_PAGES, type LandingSlug} from './data/landingPages';
 import {
   HOME_FAQS_EN,
   HOME_FAQS_HI,
@@ -37,6 +38,9 @@ const HowItWorksPage = lazy(() =>
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({default: m.NotFoundPage})));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((m) => ({default: m.PrivacyPage})));
 const SecurityPage = lazy(() => import('./pages/SecurityPage').then((m) => ({default: m.SecurityPage})));
+const SeoLandingPage = lazy(() =>
+  import('./pages/SeoLandingPage').then((m) => ({default: m.SeoLandingPage}))
+);
 const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({default: m.TermsPage})));
 const CscHubPage = lazy(() => import('./pages/CscHubPage').then((m) => ({default: m.CscHubPage})));
 const DocumentToolsPage = lazy(() =>
@@ -232,6 +236,22 @@ const RouteMetaSync: React.FC = () => {
               ],
             },
           ];
+          const landingSlug = basePath.slice(1) as LandingSlug;
+          const landing = SEO_LANDING_PAGES[landingSlug];
+          if (landing) {
+            const landingFaqs = isHindi ? landing.hi.faqs : landing.en.faqs;
+            if (landingFaqs.length > 0) {
+              routeJsonLd.push({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: landingFaqs.map((faq) => ({
+                  '@type': 'Question',
+                  name: faq.q,
+                  acceptedAnswer: {'@type': 'Answer', text: faq.a},
+                })),
+              });
+            }
+          }
         }
       }
     }
@@ -346,6 +366,11 @@ export default function App() {
   const sharedRoutes = (prefix = '') => (
     <>
       <Route path={`${prefix}/`} element={<HomePage />} />
+      <Route path={`${prefix}/file-sharing`} element={<SeoLandingPage slug="file-sharing" />} />
+      <Route path={`${prefix}/qr-file-transfer`} element={<SeoLandingPage slug="qr-file-transfer" />} />
+      <Route path={`${prefix}/local-wifi-file-transfer`} element={<SeoLandingPage slug="local-wifi-file-transfer" />} />
+      <Route path={`${prefix}/csc-printing`} element={<SeoLandingPage slug="csc-printing" />} />
+      <Route path={`${prefix}/pdf-tools`} element={<SeoLandingPage slug="pdf-tools" />} />
       <Route path={`${prefix}/send`} element={<SendPage />} />
       <Route path={`${prefix}/receive`} element={<ReceivePage />} />
       <Route path={`${prefix}/history`} element={<HistoryPage />} />

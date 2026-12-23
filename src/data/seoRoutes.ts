@@ -21,8 +21,8 @@ export const SITE_DEFAULT_ORIGIN = 'https://dropx-six.vercel.app';
 export const OG_IMAGE_PATH = '/og-dropx.jpg';
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
-export const OG_IMAGE_ALT_EN = 'DropX – Fast, Secure & Easy File Transfer Between Devices';
-export const OG_IMAGE_ALT_HI = 'DropX – डिवाइसों के बीच तेज़, सुरक्षित और आसान फ़ाइल ट्रांसफर';
+export const OG_IMAGE_ALT_EN = 'DropX – Free File Sharing, QR Transfer & CSC Printing';
+export const OG_IMAGE_ALT_HI = 'DropX – मुफ़्त फ़ाइल शेयरिंग, QR ट्रांसफर और CSC प्रिंटिंग';
 
 export const HOME_FAQS_EN: FaqEntry[] = [
   {
@@ -97,19 +97,94 @@ export const HOME_FAQS_HI: FaqEntry[] = [
 export const PUBLIC_SEO_ROUTES: RouteSeoMeta[] = [
   {
     path: '/',
-    title: 'DropX – Fast, Secure & Easy File Transfer Between Devices',
+    title: 'DropX – Free File Sharing, QR Transfer & CSC Printing',
     description:
-      'DropX makes file sharing simple. Transfer files between phones and computers using a fast, easy-to-use file sharing platform with local and online transfer options.',
+      'Share files instantly with DropX. Transfer documents using QR codes, edit PDFs, use local Wi-Fi file sharing and print documents through a simple browser-based platform.',
     keywords:
-      'DropX, DropX file transfer, online file transfer, transfer files between devices, send files from phone to PC, wireless file sharing, phone to computer file transfer, browser-based file sharing, free file transfer online, local network file transfer',
-    hiTitle: 'DropX – डिवाइसों के बीच तेज़, सुरक्षित और आसान फ़ाइल ट्रांसफर',
+      'DropX, DropX file sharing, DropX file transfer, DropX document sharing, free online file sharing, QR code file transfer, browser to browser file sharing, WebRTC file transfer, CSC document printing, local WiFi file transfer, online PDF sharing, secure document transfer',
+    hiTitle: 'DropX – मुफ़्त फ़ाइल शेयरिंग, QR ट्रांसफर और CSC प्रिंटिंग',
     hiDescription:
-      'DropX फ़ाइल शेयरिंग को आसान बनाता है। लोकल वाई-फाई और ऑनलाइन पीयर-टू-पीयर विकल्पों के साथ फ़ोन और कंप्यूटर के बीच तेज़ और सुरक्षित रूप से फ़ाइलें ट्रांसफर करें।',
+      'DropX के साथ तुरंत फ़ाइलें शेयर करें। QR कोड से दस्तावेज़ ट्रांसफर करें, PDF एडिट करें, लोकल वाई-फाई शेयरिंग का उपयोग करें और आसान ब्राउज़र प्लेटफ़ॉर्म से प्रिंट करें।',
     hiKeywords:
-      'DropX, DropX फ़ाइल ट्रांसफर, ऑनलाइन फ़ाइल ट्रांसफर, फ़ोन से कंप्यूटर फ़ाइल ट्रांसफर, वायरलेस फ़ाइल शेयरिंग, लोकल नेटवर्क फ़ाइल ट्रांसफर, मुफ़्त फ़ाइल शेयरिंग',
+      'DropX, DropX फ़ाइल शेयरिंग, DropX फ़ाइल ट्रांसफर, QR कोड फ़ाइल ट्रांसफर, CSC दस्तावेज़ प्रिंटिंग, लोकल वाई-फाई फ़ाइल ट्रांसफर, PDF टूल्स',
     robots: 'index, follow',
     breadcrumbLabel: 'Home',
     hiBreadcrumbLabel: 'होम',
+  },
+  {
+    path: '/file-sharing',
+    title: 'Free Online File Sharing – Browser-to-Browser Transfer | DropX',
+    description:
+      'Share files and large documents directly from browser to browser with DropX. WebRTC peer-to-peer transfers, SHA-256 checks, and no cloud storage uploads.',
+    keywords:
+      'DropX file sharing, free online file sharing, browser to browser file sharing, WebRTC file transfer, secure document transfer, direct file sharing',
+    hiTitle: 'मुफ़्त ऑनलाइन फ़ाइल शेयरिंग – ब्राउज़र से ब्राउज़र ट्रांसफर | DropX',
+    hiDescription:
+      'DropX के साथ बिना क्लाउड स्टोरेज के सीधे ब्राउज़र से ब्राउज़र फ़ाइलें और दस्तावेज़ शेयर करें—WebRTC और SHA-256 सत्यापन के साथ।',
+    hiKeywords: 'मुफ़्त ऑनलाइन फ़ाइल शेयरिंग, DropX फ़ाइल शेयरिंग, WebRTC फ़ाइल ट्रांसफर',
+    robots: 'index, follow',
+    breadcrumbLabel: 'File Sharing',
+    hiBreadcrumbLabel: 'फ़ाइल शेयरिंग',
+  },
+  {
+    path: '/qr-file-transfer',
+    title: 'QR Code File Transfer – Phone to PC Document Sharing | DropX',
+    description:
+      'Transfer documents, photos, and PDFs instantly by scanning a QR code in your browser. Works across Android, iPhone, Windows, and Mac with no account required.',
+    keywords:
+      'QR code file transfer, DropX document sharing, phone to PC QR transfer, scan QR to share files, instant document sharing',
+    hiTitle: 'QR कोड फ़ाइल ट्रांसफर – फ़ोन से PC दस्तावेज़ शेयरिंग | DropX',
+    hiDescription:
+      'अपने ब्राउज़र में QR कोड स्कैन करके तुरंत दस्तावेज़, फोटो और PDF ट्रांसफर करें—बिना अकाउंट के Android, iPhone, Windows और Mac पर।',
+    hiKeywords: 'QR कोड फ़ाइल ट्रांसफर, फ़ोन से PC फ़ाइल भेजें, DropX QR शेयरिंग',
+    robots: 'index, follow',
+    breadcrumbLabel: 'QR File Transfer',
+    hiBreadcrumbLabel: 'QR फ़ाइल ट्रांसफर',
+  },
+  {
+    path: '/local-wifi-file-transfer',
+    title: 'Local Wi-Fi File Transfer Without Mobile Data | DropX',
+    description:
+      'Share files across devices on the same Wi-Fi router or hotspot with DropX Local Mode. Direct LAN transfers avoid mobile internet data for file payloads.',
+    keywords:
+      'local WiFi file transfer, LAN file sharing browser, share files without mobile data, hotspot file transfer, DropX local mode',
+    hiTitle: 'बिना मोबाइल डेटा के लोकल वाई-फाई फ़ाइल ट्रांसफर | DropX',
+    hiDescription:
+      'DropX लोकल मोड से एक ही वाई-फाई राउटर या हॉटस्पॉट पर मौजूद डिवाइसों के बीच तेज़ी से फ़ाइलें शेयर करें—फ़ाइल डेटा पर मोबाइल डेटा खर्च नहीं।',
+    hiKeywords: 'लोकल वाई-फाई फ़ाइल ट्रांसफर, बिना मोबाइल डेटा फ़ाइल शेयरिंग, DropX लोकल मोड',
+    robots: 'index, follow',
+    breadcrumbLabel: 'Local Wi-Fi Transfer',
+    hiBreadcrumbLabel: 'लोकल वाई-फाई ट्रांसफर',
+  },
+  {
+    path: '/csc-printing',
+    title: 'CSC Document Printing – Customer Upload & Token Queue | DropX',
+    description:
+      'Streamline CSC centre document uploads, local Wi-Fi QR onboarding, cost calculation, digital token queues, UPI QR billing, and Windows Print Agent dispatch.',
+    keywords:
+      'CSC document printing, CSC customer upload software, digital token print queue, DropX print agent, local Wi-Fi print shop',
+    hiTitle: 'CSC दस्तावेज़ प्रिंटिंग – ग्राहक अपलोड और डिजिटल टोकन | DropX',
+    hiDescription:
+      'CSC केंद्रों के लिए आसान ग्राहक दस्तावेज़ अपलोड, लोकल वाई-फाई QR, मूल्य गणना, डिजिटल टोकन कतार, UPI QR बिलिंग और Windows प्रिंट एजेंट।',
+    hiKeywords: 'CSC दस्तावेज़ प्रिंटिंग, डिजिटल टोकन कतार, DropX CSC प्रिंटिंग',
+    robots: 'index, follow',
+    breadcrumbLabel: 'CSC Printing',
+    hiBreadcrumbLabel: 'CSC प्रिंटिंग',
+  },
+  {
+    path: '/pdf-tools',
+    title: 'Free PDF Tools – Merge, Split, Rotate & Edit in Browser | DropX',
+    description:
+      'Edit PDFs directly in your browser with DropX PDF Tools: merge, split, rotate, reorder, crop, compress, password unlock, and convert images to PDF privately.',
+    keywords:
+      'online PDF sharing, browser PDF tools, merge split PDF free, CSC PDF editor, image to PDF converter, DropX PDF tools',
+    hiTitle: 'मुफ़्त PDF टूल्स – ब्राउज़र में मर्ज, स्प्लिट और एडिट | DropX',
+    hiDescription:
+      'DropX PDF टूल्स से सीधे ब्राउज़र में PDF मर्ज, स्प्लिट, रोटेट, रीऑर्डर, क्रॉप, कम्प्रेस और इमेज से PDF बनाएं—निजी और तेज़।',
+    hiKeywords: 'PDF टूल्स, ऑनलाइन PDF एडिट, इमेज से PDF, DropX PDF टूल्स',
+    robots: 'index, follow',
+    breadcrumbLabel: 'PDF Tools',
+    hiBreadcrumbLabel: 'PDF टूल्स',
   },
   {
     path: '/send',

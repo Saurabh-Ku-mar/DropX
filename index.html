@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DropX – Fast, Secure &amp; Easy File Transfer Between Devices</title>
+    <title>DropX – Free File Sharing, QR Transfer &amp; CSC Printing</title>
     <meta
       name="description"
-      content="DropX makes file sharing simple. Transfer files between phones and computers using a fast, easy-to-use file sharing platform with local and online transfer options."
+      content="Share files instantly with DropX. Transfer documents using QR codes, edit PDFs, use local Wi-Fi file sharing and print documents through a simple browser-based platform."
     />
     <meta
       name="keywords"
-      content="DropX, DropX file transfer, online file transfer, transfer files between devices, send files from phone to PC, wireless file sharing, phone to computer file transfer, browser-based file sharing, free file transfer online, local network file transfer"
+      content="DropX, DropX file sharing, DropX file transfer, DropX document sharing, free online file sharing, QR code file transfer, browser to browser file sharing, WebRTC file transfer, CSC document printing, local WiFi file transfer, online PDF sharing, secure document transfer"
     />
     <meta name="google-site-verification" content="t4MY-ajS7Q4mEz-01lRKNZAJ8hcVhyB5K2AVaJjeh2Q" />
     <meta name="author" content="Saurabh Kumar" />
@@ -22,8 +22,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="DropX" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -31,26 +33,26 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="hi_IN" />
     <meta property="og:url" content="https://dropx-six.vercel.app/" />
-    <meta property="og:title" content="DropX – Fast, Secure &amp; Easy File Transfer Between Devices" />
+    <meta property="og:title" content="DropX – Free File Sharing, QR Transfer &amp; CSC Printing" />
     <meta
       property="og:description"
-      content="DropX makes file sharing simple. Transfer files between phones and computers using a fast, easy-to-use file sharing platform with local and online transfer options."
+      content="Share files instantly with DropX. Transfer documents using QR codes, edit PDFs, use local Wi-Fi file sharing and print documents through a simple browser-based platform."
     />
     <meta property="og:image" content="https://dropx-six.vercel.app/og-dropx.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="DropX – Fast, Secure &amp; Easy File Transfer Between Devices" />
+    <meta property="og:image:alt" content="DropX – Free File Sharing, QR Transfer &amp; CSC Printing" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DropX – Fast, Secure &amp; Easy File Transfer Between Devices" />
+    <meta name="twitter:title" content="DropX – Free File Sharing, QR Transfer &amp; CSC Printing" />
     <meta
       name="twitter:description"
-      content="DropX makes file sharing simple. Transfer files between phones and computers using a fast, easy-to-use file sharing platform with local and online transfer options."
+      content="Share files instantly with DropX. Transfer documents using QR codes, edit PDFs, use local Wi-Fi file sharing and print documents through a simple browser-based platform."
     />
     <meta name="twitter:image" content="https://dropx-six.vercel.app/og-dropx.jpg" />
-    <meta name="twitter:image:alt" content="DropX – Fast, Secure &amp; Easy File Transfer Between Devices" />
+    <meta name="twitter:image:alt" content="DropX – Free File Sharing, QR Transfer &amp; CSC Printing" />
 
     <!-- Fonts: Plus Jakarta Sans + DM Sans + Noto Sans Devanagari + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -84,7 +86,7 @@
           {
             "@type": "WebSite",
             "name": "DropX",
-            "alternateName": "DropX File Transfer",
+            "alternateName": "DropX File Sharing",
             "url": "https://dropx-six.vercel.app",
             "inLanguage": ["en", "hi"]
           },
@@ -95,7 +97,7 @@
             "url": "https://dropx-six.vercel.app/",
             "applicationCategory": "UtilitiesApplication",
             "operatingSystem": "Android, iOS, Windows, macOS, Linux",
-            "description": "DropX makes file sharing simple. Transfer files between phones and computers using a fast, easy-to-use file sharing platform with local and online transfer options.",
+            "description": "Share files instantly with DropX. Transfer documents using QR codes, edit PDFs, use local Wi-Fi file sharing and print documents through a simple browser-based platform.",
             "image": "https://dropx-six.vercel.app/og-dropx.jpg",
             "offers": {
               "@type": "Offer",
@@ -108,7 +110,35 @@
     </script>
   </head>
   <body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#070B14] dark:text-[#F8FAFC] antialiased selection:bg-cyan-500/25 selection:text-cyan-200">
-    <div id="root"></div>
+    <div id="root">
+      <header class="border-b border-slate-800/80 bg-[#070B14] px-4 py-4">
+        <div class="mx-auto flex max-w-7xl items-center justify-between">
+          <a href="/" class="font-display text-lg font-extrabold tracking-tight text-white">DropX</a>
+          <nav aria-label="Main Navigation" class="flex flex-wrap gap-4 text-sm text-slate-300">
+            <a href="/file-sharing">File Sharing</a>
+            <a href="/qr-file-transfer">QR Transfer</a>
+            <a href="/local-wifi-file-transfer">Local Wi-Fi</a>
+            <a href="/csc-printing">CSC Printing</a>
+            <a href="/pdf-tools">PDF Tools</a>
+            <a href="/how-it-works">How It Works</a>
+          </nav>
+        </div>
+      </header>
+      <main class="mx-auto max-w-5xl px-4 py-12 text-slate-200">
+        <h1 class="text-3xl font-extrabold text-white">DropX – Free File Sharing, QR Transfer &amp; CSC Printing</h1>
+        <p class="mt-3 max-w-2xl text-base text-slate-300">
+          Share files instantly with DropX. Transfer documents directly browser-to-browser using WebRTC and QR codes, edit PDFs privately in your browser, share across local Wi-Fi, and manage CSC printing workflows.
+        </p>
+        <ul class="mt-6 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <li><a href="/file-sharing" class="text-cyan-400 underline">Free Online File Sharing</a> — Direct WebRTC transfers without cloud file storage.</li>
+          <li><a href="/qr-file-transfer" class="text-cyan-400 underline">QR Code File Transfer</a> — Scan once to share documents between phones and PCs.</li>
+          <li><a href="/local-wifi-file-transfer" class="text-cyan-400 underline">Local Wi-Fi File Transfer</a> — Share over LAN/hotspot without spending mobile data.</li>
+          <li><a href="/csc-printing" class="text-cyan-400 underline">CSC Document Printing</a> — Customer upload, token queue, UPI billing, and Print Agent.</li>
+          <li><a href="/pdf-tools" class="text-cyan-400 underline">Browser PDF Tools</a> — Merge, split, rotate, reorder, crop, and convert images to PDF.</li>
+          <li><a href="/how-it-works" class="text-cyan-400 underline">How DropX Works</a> — Signaling, DTLS/AES-256-GCM encryption, and SHA-256 verification.</li>
+        </ul>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

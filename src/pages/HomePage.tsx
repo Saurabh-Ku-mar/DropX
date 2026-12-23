@@ -385,6 +385,34 @@ export const HomePage: React.FC = () => {
               </Link>
             </div>
           </div>
+          {/* Explore DropX Public Pages */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 dark:border-slate-800 dark:bg-[#0B1220]">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
+              {isHi ? 'DropX की प्रमुख सुविधाएं एक्सप्लोर करें' : 'Explore DropX Workflows'}
+            </h3>
+            <nav
+              aria-label={isHi ? 'DropX प्रमुख पेज' : 'DropX feature pages'}
+              className="mt-3.5 flex flex-wrap gap-2.5"
+            >
+              {[
+                {to: '/file-sharing', label: isHi ? 'मुफ़्त फ़ाइल शेयरिंग' : 'Free File Sharing'},
+                {to: '/qr-file-transfer', label: isHi ? 'QR कोड ट्रांसफर' : 'QR File Transfer'},
+                {to: '/local-wifi-file-transfer', label: isHi ? 'लोकल वाई-फाई ट्रांसफर' : 'Local Wi-Fi Transfer'},
+                {to: '/csc-printing', label: isHi ? 'CSC दस्तावेज़ प्रिंटिंग' : 'CSC Printing'},
+                {to: '/pdf-tools', label: isHi ? 'ब्राउज़र PDF टूल्स' : 'PDF Tools'},
+                {to: '/how-it-works', label: isHi ? 'यह कैसे काम करता है' : 'How It Works'},
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={localizePath(item.to)}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition-colors hover:border-cyan-500/50 hover:text-cyan-700 dark:border-slate-800 dark:bg-[#101A2B] dark:text-slate-200 dark:hover:text-[#06B6D4]"
+                >
+                  <span>{item.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </section>
 

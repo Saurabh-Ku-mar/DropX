@@ -12,13 +12,13 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'og-dropx.jpg'],
+        includeAssets: ['favicon.ico', 'icon.svg', 'apple-touch-icon.png', 'site.webmanifest', 'og-dropx.jpg'],
         manifest: {
           id: '/',
-          name: 'DropX – Fast, Secure & Easy File Transfer Between Devices',
+          name: 'DropX – Free File Sharing, QR Transfer & CSC Printing',
           short_name: 'DropX',
           description:
-            'DropX makes file sharing simple. Transfer files between phones and computers using a fast, easy-to-use file sharing platform with local and online transfer options.',
+            'Share files instantly with DropX. Transfer documents using QR codes, edit PDFs, use local Wi-Fi file sharing and print documents through a simple browser-based platform.',
           theme_color: '#070B14',
           background_color: '#070B14',
           display: 'standalone',
@@ -46,8 +46,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api/, /^\/ws/, /^\/robots\.txt$/, /^\/sitemap\.xml$/],
+          globPatterns: ['index.html', '**/*.{js,css,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/404.html', '**/_spa.html'],
+          navigateFallbackDenylist: [/^\/api/, /^\/ws/, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/site\.webmanifest$/],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

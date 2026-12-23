@@ -1,4 +1,5 @@
 {
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -57,6 +58,10 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
+      "source": "/_spa.html",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
@@ -65,7 +70,11 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
     },
     {
-      "source": "/(sitemap\\.xml|robots\\.txt)",
+      "source": "/(favicon\\.ico|icon\\.svg|apple-touch-icon\\.png|pwa-.*\\.png)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
+    },
+    {
+      "source": "/(sitemap\\.xml|robots\\.txt|site\\.webmanifest)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }]
     },
     {
@@ -74,9 +83,17 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/((?!api/|ws/|assets/|src/|robots\\.txt$|sitemap\\.xml$|sw\\.js$|manifest\\.webmanifest$|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2?|css|js|json|xml|txt)$).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/session/:path*", "destination": "/_spa.html" },
+    { "source": "/hi/session/:path*", "destination": "/_spa.html" },
+    { "source": "/history", "destination": "/_spa.html" },
+    { "source": "/hi/history", "destination": "/_spa.html" },
+    { "source": "/operator", "destination": "/_spa.html" },
+    { "source": "/operator/:path*", "destination": "/_spa.html" },
+    { "source": "/hi/operator", "destination": "/_spa.html" },
+    { "source": "/hi/operator/:path*", "destination": "/_spa.html" },
+    { "source": "/customer", "destination": "/_spa.html" },
+    { "source": "/customer/:path*", "destination": "/_spa.html" },
+    { "source": "/hi/customer", "destination": "/_spa.html" },
+    { "source": "/hi/customer/:path*", "destination": "/_spa.html" }
   ]
 }

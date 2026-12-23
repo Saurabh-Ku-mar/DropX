@@ -1,5 +1,6 @@
 import type {Request} from 'express';
 import {BLOG_ARTICLES} from '../src/data/blogArticles.ts';
+import {SEO_LANDING_PAGES, type LandingSlug} from '../src/data/landingPages.ts';
 import {
   HOME_FAQS_EN,
   HOME_FAQS_HI,
@@ -319,6 +320,26 @@ export function resolveSeoForPath(rawPath: string, origin: string): ResolvedSeoH
           },
         ],
       });
+
+      const landingSlug = basePath.slice(1) as LandingSlug;
+      const landing = SEO_LANDING_PAGES[landingSlug];
+      if (landing) {
+        const landingFaqs = lang === 'hi' ? landing.hi.faqs : landing.en.faqs;
+        if (landingFaqs.length > 0) {
+          scripts.push({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: landingFaqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.a,
+              },
+            })),
+          });
+        }
+      }
     }
 
     return {
