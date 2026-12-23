@@ -21,6 +21,21 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-x-10 gap-y-2.5 text-sm text-slate-600 sm:grid-cols-3 dark:text-[#94A3B8]">
+            <Link to={localizePath('/csc')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              {t.nav.cscHub}
+            </Link>
+            <Link to={localizePath('/documents')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              {t.nav.documents}
+            </Link>
+            <Link to={localizePath('/print')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              {t.nav.print}
+            </Link>
+            <Link to={localizePath('/customer')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              {t.nav.customer}
+            </Link>
+            <Link to={localizePath('/operator')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
+              {t.nav.operator}
+            </Link>
             <Link to={localizePath('/send')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
               {t.nav.send}
             </Link>
@@ -28,7 +43,7 @@ export const Footer: React.FC = () => {
               {t.nav.receive}
             </Link>
             <Link to={localizePath('/blog')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
-              Guides &amp; Blog
+              {t.nav.blog}
             </Link>
             <Link to={localizePath('/how-it-works')} className="hover:text-cyan-600 dark:hover:text-[#06B6D4] transition-colors">
               {t.nav.howItWorks}

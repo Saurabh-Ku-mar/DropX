@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /session/
+Disallow: /hi/session/
+Disallow: /history
+Disallow: /hi/history
+Disallow: /operator
+Disallow: /hi/operator
+Disallow: /customer
+Disallow: /hi/customer
+Disallow: /api/
+
+Sitemap: https://dropx-six.vercel.app/sitemap.xml

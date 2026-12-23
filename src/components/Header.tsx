@@ -1,6 +1,6 @@
 import React from 'react';
 import {Link, useLocation, useNavigate} from 'react-router-dom';
-import {BookOpen, Clock, Globe, Home, Moon, Send, Download, Sun, ShieldCheck} from 'lucide-react';
+import {Clock, FileText, Globe, Home, Moon, Printer, Send, Sun, ShieldCheck, UserCheck, LayoutGrid} from 'lucide-react';
 import {useI18n} from '../lib/i18n';
 import {DropxLogo} from './DropxLogo';
 import {PWAInstallButton} from './PWAInstallButton';
@@ -17,18 +17,21 @@ export const Header: React.FC<HeaderProps> = ({theme, toggleTheme}) => {
 
   const navItems = [
     {to: '/', label: t.nav.home},
+    {to: '/csc', label: t.nav.cscHub},
+    {to: '/documents', label: t.nav.documents},
+    {to: '/print', label: t.nav.print},
     {to: '/send', label: t.nav.send},
     {to: '/receive', label: t.nav.receive},
-    {to: '/how-it-works', label: t.nav.howItWorks},
-    {to: '/blog', label: t.nav.blog},
+    {to: '/operator', label: t.nav.operator},
   ];
 
   const mobileTabs = [
     {to: '/', label: t.nav.home, icon: Home},
-    {to: '/send', label: 'Send', icon: Send},
-    {to: '/receive', label: 'Receive', icon: Download},
-    {to: '/blog', label: t.nav.blog, icon: BookOpen},
-    {to: '/history', label: t.nav.history, icon: Clock},
+    {to: '/csc', label: t.nav.cscHub, icon: LayoutGrid},
+    {to: '/documents', label: t.nav.documents, icon: FileText},
+    {to: '/print', label: t.nav.print, icon: Printer},
+    {to: '/customer', label: t.nav.customer, icon: UserCheck},
+    {to: '/send', label: t.nav.send, icon: Send},
   ];
 
   const normalizedPath = location.pathname.startsWith('/hi/')

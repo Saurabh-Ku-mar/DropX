@@ -5,6 +5,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import dotenv from 'dotenv';
 import express from 'express';
+import {registerCscRoutes} from './server/cscRoutes.ts';
+import {CscStore} from './server/cscStore.ts';
 import {
   generateRobotsTxt,
   generateSitemapXml,
@@ -37,20 +39,27 @@ async function bootstrap() {
 
   const httpServer = http.createServer(app);
   const signaling = new SignalingManager(httpServer);
+  const cscStore = new CscStore();
 
-  // Enforce noindex headers on API and private session/history endpoints
+  // Enforce noindex headers on API and private session/history/dashboard endpoints
   app.use((req, res, next) => {
     if (
       req.path.startsWith('/api/') ||
       req.path.startsWith('/session') ||
       req.path.startsWith('/hi/session') ||
       req.path.startsWith('/history') ||
-      req.path.startsWith('/hi/history')
+      req.path.startsWith('/hi/history') ||
+      req.path.startsWith('/operator') ||
+      req.path.startsWith('/hi/operator') ||
+      req.path.startsWith('/customer') ||
+      req.path.startsWith('/hi/customer')
     ) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     }
     next();
   });
+
+  registerCscRoutes(app, cscStore, PORT);
 
   // 301 Redirect trailing slashes on non-root GET page routes to prevent duplicate URLs
   app.use((req, res, next) => {

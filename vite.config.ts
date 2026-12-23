@@ -12,13 +12,13 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'og-dropx.jpg'],
         manifest: {
           id: '/',
-          name: 'DROPX — Free Private P2P File Sharing',
-          short_name: 'DROPX',
+          name: 'DropX – Fast, Secure & Easy File Transfer Between Devices',
+          short_name: 'DropX',
           description:
-            'Share large files directly between devices using DROPX. Fast peer-to-peer file transfers, QR sharing, no cloud file storage.',
+            'DropX makes file sharing simple. Transfer files between phones and computers using a fast, easy-to-use file sharing platform with local and online transfer options.',
           theme_color: '#070B14',
           background_color: '#070B14',
           display: 'standalone',
