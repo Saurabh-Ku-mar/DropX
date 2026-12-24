@@ -8,8 +8,8 @@ export const Footer: React.FC = () => {
   const isHi = lang === 'hi';
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-50/70 pb-20 lg:pb-10 dark:border-slate-800/80 dark:bg-[#070B14]">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <footer className="pb-safe border-t border-slate-200 bg-slate-50/70 dark:border-slate-800/80 dark:bg-[#070B14]">
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6 lg:px-8 lg:pb-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">
             <DropxLogo />

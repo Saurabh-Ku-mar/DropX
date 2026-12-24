@@ -1,11 +1,13 @@
 {
-  "name": "DropX – Free File Sharing, QR Transfer & CSC Printing",
+  "id": "/",
+  "name": "DropX",
   "short_name": "DropX",
   "description": "Share files instantly with DropX. Transfer documents using QR codes, edit PDFs, use local Wi-Fi file sharing and print documents through a simple browser-based platform.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#070B14",
   "theme_color": "#070B14",
   "lang": "en",
@@ -30,10 +32,46 @@
       "purpose": "any"
     },
     {
+      "src": "/pwa-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/pwa-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Send Files",
+      "short_name": "Send",
+      "description": "Start a direct peer-to-peer file transfer",
+      "url": "/send",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Receive Files",
+      "short_name": "Receive",
+      "description": "Join a session by code or QR scan",
+      "url": "/receive",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "PDF Tools",
+      "short_name": "PDF",
+      "description": "Merge, split, rotate, and edit PDFs offline",
+      "url": "/documents",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Smart Print",
+      "short_name": "Print",
+      "description": "Submit a CSC print job with live pricing",
+      "url": "/print",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

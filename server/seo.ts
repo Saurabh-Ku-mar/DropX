@@ -83,6 +83,28 @@ export function resolveSeoForPath(rawPath: string, origin: string): ResolvedSeoH
   const ogImage = `${origin}${OG_IMAGE_PATH}`;
   const ogImageAlt = lang === 'hi' ? OG_IMAGE_ALT_HI : OG_IMAGE_ALT_EN;
 
+  // Utility offline screen (HTTP 200, noindex, excluded from sitemap)
+  if (basePath === '/offline') {
+    return {
+      statusCode: 200,
+      title: lang === 'hi' ? 'ऑफ़लाइन स्थिति — DropX' : 'Offline Status — DropX',
+      description:
+        lang === 'hi'
+          ? 'अभी इंटरनेट उपलब्ध नहीं है। PDF टूल्स आपके डिवाइस पर लोकल चलते हैं।'
+          : 'Offline status screen showing which DropX tools work without internet.',
+      keywords: '',
+      canonicalUrl,
+      robots: 'noindex, nofollow',
+      lang,
+      enUrl,
+      hiUrl,
+      ogType: 'website',
+      ogImage,
+      ogImageAlt,
+      jsonLdScripts: [],
+    };
+  }
+
   // Private non-indexable routes
   if (isPrivatePath(basePath)) {
     return {

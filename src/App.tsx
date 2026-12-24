@@ -2,7 +2,11 @@ import React, {lazy, Suspense, useEffect, useState} from 'react';
 import {BrowserRouter, Route, Routes, useLocation} from 'react-router-dom';
 import {Footer} from './components/Footer';
 import {Header} from './components/Header';
+import {OfflineBanner} from './components/OfflineBanner';
+import {PwaEventBridge} from './components/PwaEventBridge';
+import {ToastStack} from './components/ToastStack';
 import {CscProvider} from './context/CscContext';
+import {PwaProvider} from './context/PwaContext';
 import {TransferProvider} from './context/TransferContext';
 import {BLOG_ARTICLES} from './data/blogArticles';
 import {SEO_LANDING_PAGES, type LandingSlug} from './data/landingPages';
@@ -36,6 +40,7 @@ const HowItWorksPage = lazy(() =>
   import('./pages/HowItWorksPage').then((m) => ({default: m.HowItWorksPage}))
 );
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({default: m.NotFoundPage})));
+const OfflinePage = lazy(() => import('./pages/OfflinePage').then((m) => ({default: m.OfflinePage})));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((m) => ({default: m.PrivacyPage})));
 const SecurityPage = lazy(() => import('./pages/SecurityPage').then((m) => ({default: m.SecurityPage})));
 const SeoLandingPage = lazy(() =>
@@ -123,7 +128,13 @@ const RouteMetaSync: React.FC = () => {
       (prefix) => basePath === prefix || basePath.startsWith(`${prefix}/`)
     );
 
-    if (isPrivate) {
+    if (basePath === '/offline') {
+      title = isHindi ? 'ऑफ़लाइन स्थिति — DropX' : 'Offline Status — DropX';
+      description = isHindi
+        ? 'अभी इंटरनेट उपलब्ध नहीं है। PDF टूल्स आपके डिवाइस पर लोकल चलते हैं।'
+        : 'Offline status screen showing which DropX tools work without internet.';
+      robots = 'noindex, nofollow';
+    } else if (isPrivate) {
       title =
         basePath === '/history'
           ? 'Transfer History — DropX'
@@ -388,33 +399,39 @@ export default function App() {
       <Route path={`${prefix}/print`} element={<SmartPrintPage />} />
       <Route path={`${prefix}/customer`} element={<CustomerDashboardPage />} />
       <Route path={`${prefix}/operator`} element={<OperatorDashboardPage />} />
+      <Route path={`${prefix}/offline`} element={<OfflinePage />} />
     </>
   );
 
   return (
     <I18nProvider>
-      <CscProvider>
-        <TransferProvider>
-          <BrowserRouter>
-            <RouteMetaSync />
-            <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#070B14] dark:text-[#F8FAFC]">
-              <Header theme={theme} toggleTheme={toggleTheme} />
-              <main className="flex-1">
-                <Suspense fallback={<RouteFallback />}>
-                  <Routes>
-                    {sharedRoutes('')}
-                    <Route path="/hi" element={<HomePage />} />
-                    {sharedRoutes('/hi')}
-                    <Route path="/session/:id" element={<SessionPage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
-                </Suspense>
-              </main>
-              <Footer />
-            </div>
-          </BrowserRouter>
-        </TransferProvider>
-      </CscProvider>
+      <PwaProvider>
+        <CscProvider>
+          <TransferProvider>
+            <BrowserRouter>
+              <RouteMetaSync />
+              <PwaEventBridge />
+              <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#070B14] dark:text-[#F8FAFC]">
+                <Header theme={theme} toggleTheme={toggleTheme} />
+                <OfflineBanner />
+                <main className="flex-1">
+                  <Suspense fallback={<RouteFallback />}>
+                    <Routes>
+                      {sharedRoutes('')}
+                      <Route path="/hi" element={<HomePage />} />
+                      {sharedRoutes('/hi')}
+                      <Route path="/session/:id" element={<SessionPage />} />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                  </Suspense>
+                </main>
+                <Footer />
+                <ToastStack />
+              </div>
+            </BrowserRouter>
+          </TransferProvider>
+        </CscProvider>
+      </PwaProvider>
     </I18nProvider>
   );
 }
