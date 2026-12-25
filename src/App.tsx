@@ -60,6 +60,15 @@ const CustomerDashboardPage = lazy(() =>
 const OperatorDashboardPage = lazy(() =>
   import('./pages/OperatorDashboardPage').then((m) => ({default: m.OperatorDashboardPage}))
 );
+const UpiPayPage = lazy(() =>
+  import('./pages/UpiPayPage').then((m) => ({default: m.UpiPayPage}))
+);
+const UpiDashboardPage = lazy(() =>
+  import('./pages/UpiDashboardPage').then((m) => ({default: m.UpiDashboardPage}))
+);
+const UpiAdminPage = lazy(() =>
+  import('./pages/UpiAdminPage').then((m) => ({default: m.UpiAdminPage}))
+);
 
 const RouteFallback: React.FC = () => (
   <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
@@ -142,7 +151,13 @@ const RouteMetaSync: React.FC = () => {
             ? 'CSC Operator Dashboard — DropX'
             : basePath.startsWith('/customer')
               ? 'Customer Dashboard — DropX'
-              : 'Active P2P Session — DropX';
+              : basePath.startsWith('/upi/admin')
+                ? 'DropX UPI Super-Admin Console — DropX'
+                : basePath.startsWith('/upi/dashboard')
+                  ? 'DropX UPI CSC Dashboard — DropX'
+                  : basePath.startsWith('/upi')
+                    ? 'DropX UPI Payments — DropX'
+                    : 'Active P2P Session — DropX';
       description = 'Private workspace on DropX.';
       robots = 'noindex, nofollow';
     } else if (basePath.startsWith('/blog/')) {
@@ -399,6 +414,9 @@ export default function App() {
       <Route path={`${prefix}/print`} element={<SmartPrintPage />} />
       <Route path={`${prefix}/customer`} element={<CustomerDashboardPage />} />
       <Route path={`${prefix}/operator`} element={<OperatorDashboardPage />} />
+      <Route path={`${prefix}/upi`} element={<UpiPayPage />} />
+      <Route path={`${prefix}/upi/dashboard`} element={<UpiDashboardPage />} />
+      <Route path={`${prefix}/upi/admin`} element={<UpiAdminPage />} />
       <Route path={`${prefix}/offline`} element={<OfflinePage />} />
     </>
   );

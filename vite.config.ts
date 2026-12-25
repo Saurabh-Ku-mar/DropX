@@ -113,6 +113,10 @@ export default defineConfig(() => {
             /^\/hi\/customer(?:\/|$)/,
             /^\/history(?:\/|$)/,
             /^\/hi\/history(?:\/|$)/,
+            /^\/upi\/dashboard(?:\/|$)/,
+            /^\/hi\/upi\/dashboard(?:\/|$)/,
+            /^\/upi\/admin(?:\/|$)/,
+            /^\/hi\/upi\/admin(?:\/|$)/,
             /^\/robots\.txt$/,
             /^\/sitemap\.xml$/,
             /^\/site\.webmanifest$/,
@@ -130,7 +134,11 @@ export default defineConfig(() => {
                 url.pathname.startsWith('/customer') ||
                 url.pathname.startsWith('/hi/customer') ||
                 url.pathname.startsWith('/history') ||
-                url.pathname.startsWith('/hi/history'),
+                url.pathname.startsWith('/hi/history') ||
+                url.pathname.startsWith('/upi/dashboard') ||
+                url.pathname.startsWith('/hi/upi/dashboard') ||
+                url.pathname.startsWith('/upi/admin') ||
+                url.pathname.startsWith('/hi/upi/admin'),
               handler: 'NetworkOnly',
             },
             {

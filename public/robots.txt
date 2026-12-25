@@ -8,6 +8,10 @@ Disallow: /operator
 Disallow: /hi/operator
 Disallow: /customer
 Disallow: /hi/customer
+Disallow: /upi/dashboard
+Disallow: /hi/upi/dashboard
+Disallow: /upi/admin
+Disallow: /hi/upi/admin
 Disallow: /api/
 
 Sitemap: https://dropx-six.vercel.app/sitemap.xml

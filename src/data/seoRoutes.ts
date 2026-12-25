@@ -377,4 +377,4 @@ export const PUBLIC_SEO_ROUTES: RouteSeoMeta[] = [
   },
 ];
 
-export const PRIVATE_NOINDEX_PREFIXES = ['/session', '/history', '/operator', '/customer'];
+export const PRIVATE_NOINDEX_PREFIXES = ['/session', '/history', '/operator', '/customer', '/upi'];

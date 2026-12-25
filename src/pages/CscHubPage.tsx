@@ -6,6 +6,7 @@ import {
   Clock,
   PauseCircle,
   Printer,
+  QrCode,
   Send,
   ShieldCheck,
   UserCheck,
@@ -69,13 +70,22 @@ export const CscHubPage: React.FC = () => {
           </p>
         </div>
 
-        <Link
-          to={localizePath('/operator')}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:border-cyan-500/50 dark:border-slate-700 dark:bg-[#101A2B] dark:text-slate-200"
-        >
-          <ShieldCheck className="h-4 w-4 text-cyan-600 dark:text-[#06B6D4]" />
-          <span>{t.csc.openOperator}</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to={localizePath('/upi')}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-50/70 px-4 text-xs font-semibold text-cyan-800 hover:border-cyan-500/70 dark:bg-cyan-500/10 dark:text-[#06B6D4]"
+          >
+            <QrCode className="h-4 w-4" />
+            <span>DropX UPI</span>
+          </Link>
+          <Link
+            to={localizePath('/operator')}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:border-cyan-500/50 dark:border-slate-700 dark:bg-[#101A2B] dark:text-slate-200"
+          >
+            <ShieldCheck className="h-4 w-4 text-cyan-600 dark:text-[#06B6D4]" />
+            <span>{t.csc.openOperator}</span>
+          </Link>
+        </div>
       </div>
 
       <CscModeSwitcher showUrlConfig />

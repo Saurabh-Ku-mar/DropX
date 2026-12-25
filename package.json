@@ -11,7 +11,11 @@
     "build": "tsx scripts/generate-sitemap.ts && vite build && tsx scripts/prerender-seo.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "upi:migrate": "tsx scripts/migrate-upi.ts up",
+    "upi:rollback": "tsx scripts/migrate-upi.ts down",
+    "upi:status": "tsx scripts/migrate-upi.ts status",
+    "test:upi": "tsx --test server/upi/__tests__/*.test.ts"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -19,6 +23,7 @@
   "dependencies": {
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.1.1",
@@ -29,6 +34,7 @@
     "motion": "^12.23.24",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
@@ -37,7 +43,8 @@
     "tsx": "^4.21.0",
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^2.0.0",
-    "ws": "^8.23.1"
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",

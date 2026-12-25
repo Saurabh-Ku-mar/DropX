@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import express from 'express';
 import {registerCscRoutes} from './server/cscRoutes.ts';
 import {CscStore} from './server/cscStore.ts';
+import {createUpiModule, registerUpiRoutes} from './server/upi/index.ts';
 import {
   generateRobotsTxt,
   generateSitemapXml,
@@ -40,6 +41,7 @@ async function bootstrap() {
   const httpServer = http.createServer(app);
   const signaling = new SignalingManager(httpServer);
   const cscStore = new CscStore();
+  const upiModule = createUpiModule();
 
   // Enforce noindex headers on API and private session/history/dashboard endpoints
   app.use((req, res, next) => {
@@ -52,7 +54,11 @@ async function bootstrap() {
       req.path.startsWith('/operator') ||
       req.path.startsWith('/hi/operator') ||
       req.path.startsWith('/customer') ||
-      req.path.startsWith('/hi/customer')
+      req.path.startsWith('/hi/customer') ||
+      req.path.startsWith('/upi/dashboard') ||
+      req.path.startsWith('/hi/upi/dashboard') ||
+      req.path.startsWith('/upi/admin') ||
+      req.path.startsWith('/hi/upi/admin')
     ) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     }
@@ -60,6 +66,7 @@ async function bootstrap() {
   });
 
   registerCscRoutes(app, cscStore, PORT);
+  registerUpiRoutes(app, upiModule.repo, upiModule.registry);
 
   // 301 Redirect trailing slashes on non-root GET page routes to prevent duplicate URLs
   app.use((req, res, next) => {

@@ -116,7 +116,13 @@ export function resolveSeoForPath(rawPath: string, origin: string): ResolvedSeoH
             ? 'CSC Operator Dashboard — DropX'
             : basePath.startsWith('/customer')
               ? 'Customer Dashboard — DropX'
-              : 'Active P2P Session — DropX',
+              : basePath.startsWith('/upi/admin')
+                ? 'DropX UPI Super-Admin Console — DropX'
+                : basePath.startsWith('/upi/dashboard')
+                  ? 'DropX UPI CSC Dashboard — DropX'
+                  : basePath.startsWith('/upi')
+                    ? 'DropX UPI Payments — DropX'
+                    : 'Active P2P Session — DropX',
       description: 'Private workspace on DropX.',
       keywords: '',
       canonicalUrl,
@@ -476,6 +482,10 @@ export function generateRobotsTxt(origin: string): string {
     'Disallow: /hi/operator',
     'Disallow: /customer',
     'Disallow: /hi/customer',
+    'Disallow: /upi/dashboard',
+    'Disallow: /hi/upi/dashboard',
+    'Disallow: /upi/admin',
+    'Disallow: /hi/upi/admin',
     'Disallow: /api/',
     '',
     `Sitemap: ${origin}/sitemap.xml`,
