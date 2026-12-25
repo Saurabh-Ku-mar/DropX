@@ -1,5 +1,5 @@
 import React, {useRef, useState} from 'react';
-import {useNavigate} from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   ArrowDown,
@@ -7,12 +7,14 @@ import {
   CheckCircle2,
   Crop,
   Download,
+  FilePenLine,
   FilePlus2,
   FileText,
   Image as ImageIcon,
   KeyRound,
   Layers,
   Minimize2,
+  Monitor,
   Printer,
   RotateCcw,
   RotateCw,
@@ -52,7 +54,7 @@ interface EditablePageItem {
 
 export const DocumentToolsPage: React.FC = () => {
   const {t, localizePath} = useI18n();
-  const {setPendingPrintFile} = useCsc();
+  const {setPendingPrintFile, setPendingWorkspaceFile} = useCsc();
   const navigate = useNavigate();
 
   const [tab, setTab] = useState<ToolTab>('edit');
@@ -413,13 +415,38 @@ export const DocumentToolsPage: React.FC = () => {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumbs items={[{label: t.docs.title}]} />
 
-      <div className="space-y-2">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-[#F8FAFC]">
-          {t.docs.title}
-        </h1>
-        <p className="max-w-3xl text-sm text-slate-600 sm:text-base dark:text-[#94A3B8]">
-          {t.docs.subtitle}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-[#F8FAFC]">
+            {t.docs.title}
+          </h1>
+          <p className="max-w-3xl text-sm text-slate-600 sm:text-base dark:text-[#94A3B8]">
+            {t.docs.subtitle}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const activeFile = tab === 'imgedit' ? singleImgFile : pdfFile || singleImgFile;
+              if (activeFile) {
+                setPendingWorkspaceFile({file: activeFile});
+              }
+              navigate(localizePath('/csc/workspace'));
+            }}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-cyan-600 px-4 text-xs font-bold text-white hover:bg-cyan-500 dark:bg-[#06B6D4] dark:text-[#070B14] dark:hover:bg-cyan-400 cursor-pointer"
+          >
+            <Monitor className="h-4 w-4" />
+            <span>Open in Desktop Studio</span>
+          </button>
+          <Link
+            to={localizePath('/pdf-editor')}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-50/70 px-4 text-xs font-semibold text-cyan-800 hover:border-cyan-500/70 dark:bg-cyan-500/10 dark:text-[#06B6D4]"
+          >
+            <FilePenLine className="h-4 w-4" />
+            <span>Full PDF Editor</span>
+          </Link>
+        </div>
       </div>
 
       {/* Scrollable Tool Tabs */}

@@ -7,7 +7,9 @@ import {fileURLToPath} from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export type PaperSize = 'A4' | 'A5' | 'Legal' | 'Letter';
+export type PaperSize = 'A4' | 'A3' | 'A5' | 'Legal' | 'Letter' | 'Custom';
+export type ScaleMode = 'fit' | 'actual';
+export type PrintQuality = 'draft' | 'normal' | 'high';
 export type ColorMode = 'bw' | 'color';
 export type DuplexMode = 'single' | 'double';
 export type OrientationMode = 'portrait' | 'landscape';
@@ -18,6 +20,8 @@ export type PaymentStatus = 'unpaid' | 'pending_verification' | 'paid' | 'refund
 export interface PricingConfig {
   a4Bw: number;
   a4Color: number;
+  a3Bw?: number;
+  a3Color?: number;
   a5Bw: number;
   a5Color: number;
   legalBw: number;
@@ -86,6 +90,13 @@ export interface PrintJobRecord {
   startedAt: number | null;
   completedAt: number | null;
   expiresAt: number;
+  customWidthMm?: number;
+  customHeightMm?: number;
+  scaleMode?: ScaleMode;
+  marginMm?: number;
+  printQuality?: PrintQuality;
+  editedFromJobId?: string;
+  operatorConfirmedAt?: number | null;
 }
 
 export interface PrinterInfo {
@@ -138,6 +149,8 @@ export interface PublicQueueEntry {
 export const DEFAULT_PRICING: PricingConfig = {
   a4Bw: 3,
   a4Color: 10,
+  a3Bw: 8,
+  a3Color: 25,
   a5Bw: 2,
   a5Color: 8,
   legalBw: 5,
@@ -215,7 +228,10 @@ export function calculatePrintPrice(
   }
 ): {pricePerPage: number; subtotal: number; urgentFee: number; totalPrice: number} {
   const key = `${params.paperSize.toLowerCase()}${params.colorMode === 'color' ? 'Color' : 'Bw'}` as keyof PricingConfig;
-  const baseUnit = Number(pricing[key] ?? pricing.a4Bw);
+  const fallbackA4 = params.colorMode === 'color' ? pricing.a4Color : pricing.a4Bw;
+  const fallbackA3 = params.paperSize === 'A3' ? (params.colorMode === 'color' ? 25 : 8) : fallbackA4;
+  const rawUnit = pricing[key];
+  const baseUnit = Number(rawUnit !== undefined ? rawUnit : fallbackA3);
   let effectiveUnit = baseUnit;
   if (params.duplex === 'double' && params.selectedPageCount > 1) {
     const discount = Math.max(0, Math.min(50, pricing.duplexDiscountPercent)) / 100;
@@ -519,6 +535,8 @@ export class CscStore {
     this.state.pricing = {
       a4Bw: sanitizeNum(next.a4Bw, this.state.pricing.a4Bw, 0.5, 500),
       a4Color: sanitizeNum(next.a4Color, this.state.pricing.a4Color, 0.5, 500),
+      a3Bw: sanitizeNum(next.a3Bw, this.state.pricing.a3Bw ?? 8, 0.5, 500),
+      a3Color: sanitizeNum(next.a3Color, this.state.pricing.a3Color ?? 25, 0.5, 500),
       a5Bw: sanitizeNum(next.a5Bw, this.state.pricing.a5Bw, 0.5, 500),
       a5Color: sanitizeNum(next.a5Color, this.state.pricing.a5Color, 0.5, 500),
       legalBw: sanitizeNum(next.legalBw, this.state.pricing.legalBw, 0.5, 500),
@@ -906,6 +924,13 @@ export class CscStore {
       updatedAt: job.updatedAt,
       completedAt: job.completedAt,
       expiresAt: job.expiresAt,
+      customWidthMm: job.customWidthMm,
+      customHeightMm: job.customHeightMm,
+      scaleMode: job.scaleMode,
+      marginMm: job.marginMm,
+      printQuality: job.printQuality,
+      editedFromJobId: job.editedFromJobId,
+      operatorConfirmedAt: job.operatorConfirmedAt,
     };
   }
 

@@ -346,6 +346,22 @@ export const PUBLIC_SEO_ROUTES: RouteSeoMeta[] = [
     hiBreadcrumbLabel: 'दस्तावेज़ टूल्स',
   },
   {
+    path: '/pdf-editor',
+    title: 'DropX PDF Editor – Edit, Sign, Redact, Fill Forms & Encrypt PDFs',
+    description:
+      'Private browser-based PDF editor to add text overlays, cover and replace, sign, annotate, fill forms, merge, split, redact, AES-256 encrypt, compress, and convert PDFs offline.',
+    keywords:
+      'DropX PDF editor, online PDF editor, edit PDF free, sign PDF browser, redact PDF locally, AES-256 encrypt PDF, PDF form filler, Hindi PDF editor',
+    hiTitle: 'DropX PDF एडिटर – एडिट, साइन, रिडैक्ट, फॉर्म व AES-256 सुरक्षा',
+    hiDescription:
+      'ब्राउज़र में निजी रूप से PDF एडिट करें, हस्ताक्षर करें, फॉर्म भरें, पेज व्यवस्थित करें, रिडैक्ट करें, AES-256 पासवर्ड लगाएं, कम्प्रेस करें और इमेज से PDF बनाएं।',
+    hiKeywords:
+      'DropX PDF एडिटर, ऑनलाइन PDF एडिटर, PDF साइन करें, PDF रिडैक्ट, PDF पासवर्ड सुरक्षा, PDF फॉर्म भरें',
+    robots: 'index, follow',
+    breadcrumbLabel: 'PDF Editor',
+    hiBreadcrumbLabel: 'PDF एडिटर',
+  },
+  {
     path: '/print',
     title: 'Smart Printing & Digital Token Queue | DropX',
     description:
@@ -374,6 +390,22 @@ export const PUBLIC_SEO_ROUTES: RouteSeoMeta[] = [
     robots: 'index, follow',
     breadcrumbLabel: 'CSC Hub',
     hiBreadcrumbLabel: 'CSC हब',
+  },
+  {
+    path: '/csc/workspace',
+    title: 'CSC Document & Image Studio – Desktop PDF, Passport Photo & Print Workspace | DropX',
+    description:
+      'Windows-style browser workspace for CSC centers: edit PDFs, crop & enhance images, create multi-copy A4 passport photo sheets, preview print settings (A4, A3, Legal, duplex, margins), and send edited jobs to the Windows Print Agent.',
+    keywords:
+      'CSC document studio, CSC photo editor, passport photo maker A4 sheet, CSC print preview, DropX workspace, Windows print agent studio',
+    hiTitle: 'CSC डॉक्यूमेंट व इमेज स्टूडियो – PDF, पासपोर्ट फोटो और प्रिंट वर्कस्पेस | DropX',
+    hiDescription:
+      'CSC केंद्रों के लिए कंप्यूटर-स्टाइल वर्कस्पेस: PDF एडिट करें, फोटो सुधारें, A4 पासपोर्ट फोटो शीट बनाएं, एडवांस्ड प्रिंट प्रीव्यू देखें और एडिटेड जॉब Windows प्रिंट एजेंट पर भेजें।',
+    hiKeywords:
+      'CSC डॉक्यूमेंट स्टूडियो, पासपोर्ट फोटो मेकर A4, CSC प्रिंट प्रीव्यू, DropX वर्कस्पेस',
+    robots: 'index, follow',
+    breadcrumbLabel: 'CSC Studio',
+    hiBreadcrumbLabel: 'CSC स्टूडियो',
   },
 ];
 

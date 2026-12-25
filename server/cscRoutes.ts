@@ -13,6 +13,8 @@ import {
   type PaymentStatus,
   type PrinterInfo,
   type PrintPriority,
+  type PrintQuality,
+  type ScaleMode,
 } from './cscStore.ts';
 
 function getClientIp(req: express.Request): string {
@@ -101,7 +103,9 @@ function verifyCustomerToken(provided: string, expectedHex: string): boolean {
   return crypto.timingSafeEqual(candidate, expected);
 }
 
-const VALID_PAPER_SIZES = new Set<PaperSize>(['A4', 'A5', 'Legal', 'Letter']);
+const VALID_PAPER_SIZES = new Set<PaperSize>(['A4', 'A3', 'A5', 'Legal', 'Letter', 'Custom']);
+const VALID_SCALE_MODES = new Set<ScaleMode>(['fit', 'actual']);
+const VALID_PRINT_QUALITIES = new Set<PrintQuality>(['draft', 'normal', 'high']);
 const VALID_COLORS = new Set<ColorMode>(['bw', 'color']);
 const VALID_DUPLEX = new Set<DuplexMode>(['single', 'double']);
 const VALID_ORIENT = new Set<OrientationMode>(['portrait', 'landscape']);
@@ -366,6 +370,23 @@ export function registerCscRoutes(app: express.Express, store: CscStore, port: n
           ? 'Queued for Windows Print Agent pickup.'
           : 'Saved in queue. Waiting for Windows Print Agent to connect.',
         errorMessage: '',
+        customWidthMm:
+          paperSize === 'Custom'
+            ? Math.max(50, Math.min(600, Number(body.customWidthMm) || 210))
+            : undefined,
+        customHeightMm:
+          paperSize === 'Custom'
+            ? Math.max(50, Math.min(900, Number(body.customHeightMm) || 297))
+            : undefined,
+        scaleMode: VALID_SCALE_MODES.has(body.scaleMode as ScaleMode)
+          ? (body.scaleMode as ScaleMode)
+          : 'fit',
+        marginMm: Number.isFinite(Number(body.marginMm))
+          ? Math.max(0, Math.min(50, Math.round(Number(body.marginMm))))
+          : 0,
+        printQuality: VALID_PRINT_QUALITIES.has(body.printQuality as PrintQuality)
+          ? (body.printQuality as PrintQuality)
+          : 'normal',
       });
 
       submitRateMap.set(ip, {
@@ -654,6 +675,159 @@ export function registerCscRoutes(app: express.Express, store: CscStore, port: n
       res.status(404).json({error: 'Stored file not found on disk.'});
     }
   });
+
+  // Operator-confirmed print submission for an edited document (never overwrites original customer file)
+  app.post(
+    '/api/csc/operator/jobs/:id/send-edited',
+    requireOperator,
+    (req, res, next) => {
+      const maxMb = Math.min(100, Math.max(1, store.getCenterConfig().maxUploadMb));
+      const jsonLimitBytes = Math.ceil(maxMb * 1.45 * 1024 * 1024) + 64 * 1024;
+      express.json({limit: jsonLimitBytes})(req, res, next);
+    },
+    async (req, res) => {
+      try {
+        const body = req.body as Record<string, unknown>;
+        if (body.operatorConfirmed !== true) {
+          res.status(400).json({error: 'Explicit operator confirmation is required before sending to printer.'});
+          return;
+        }
+        const sourceId = req.params.id;
+        const originalJob = sourceId !== 'direct' ? store.getJobById(sourceId) : undefined;
+        if (sourceId !== 'direct' && !originalJob) {
+          res.status(404).json({error: 'Original customer job not found.'});
+          return;
+        }
+
+        const fileBase64 = typeof body.fileDataBase64 === 'string' ? body.fileDataBase64 : '';
+        if (!fileBase64) {
+          res.status(400).json({error: 'Missing edited document data.'});
+          return;
+        }
+        const cleanBase64 = fileBase64.includes(',') ? fileBase64.slice(fileBase64.indexOf(',') + 1) : fileBase64;
+        const buffer = Buffer.from(cleanBase64, 'base64');
+        const maxBytes = store.getCenterConfig().maxUploadMb * 1024 * 1024;
+        if (buffer.length === 0 || buffer.length > maxBytes) {
+          res.status(buffer.length === 0 ? 400 : 413).json({error: 'Invalid edited file size.'});
+          return;
+        }
+        const sig = detectFileSignature(buffer);
+        if (!sig.valid) {
+          res.status(400).json({error: 'Only verified PDF, PNG, JPEG, or WebP outputs can be queued.'});
+          return;
+        }
+
+        const paperSize: PaperSize = VALID_PAPER_SIZES.has(body.paperSize as PaperSize)
+          ? (body.paperSize as PaperSize)
+          : (originalJob?.paperSize || 'A4');
+        const colorMode: ColorMode = VALID_COLORS.has(body.colorMode as ColorMode)
+          ? (body.colorMode as ColorMode)
+          : 'bw';
+        const duplex: DuplexMode = VALID_DUPLEX.has(body.duplex as DuplexMode)
+          ? (body.duplex as DuplexMode)
+          : 'single';
+        const orientation: OrientationMode = VALID_ORIENT.has(body.orientation as OrientationMode)
+          ? (body.orientation as OrientationMode)
+          : 'portrait';
+        const scaleMode: ScaleMode = VALID_SCALE_MODES.has(body.scaleMode as ScaleMode)
+          ? (body.scaleMode as ScaleMode)
+          : 'fit';
+        const printQuality: PrintQuality = VALID_PRINT_QUALITIES.has(body.printQuality as PrintQuality)
+          ? (body.printQuality as PrintQuality)
+          : 'normal';
+        const marginMm = Number.isFinite(Number(body.marginMm))
+          ? Math.max(0, Math.min(50, Math.round(Number(body.marginMm))))
+          : 0;
+        const totalDocumentPages = Math.max(1, Math.min(2000, Math.floor(Number(body.totalDocumentPages) || 1)));
+        const pageSelection = body.pageSelection === 'range' ? 'range' : 'all';
+        let selectedPageCount = totalDocumentPages;
+        let normalizedRange = '';
+        if (pageSelection === 'range') {
+          const parsed = parsePageRangeCount(String(body.pageRange || ''), totalDocumentPages);
+          if (!parsed.valid) {
+            res.status(400).json({error: `Invalid page range (1-${totalDocumentPages}).`});
+            return;
+          }
+          selectedPageCount = parsed.count;
+          normalizedRange = parsed.normalized;
+        }
+        const copies = Math.max(1, Math.min(200, Math.floor(Number(body.copies) || 1)));
+        const pricing = calculatePrintPrice(store.getPricing(), {
+          paperSize,
+          colorMode,
+          duplex,
+          priority: originalJob?.priority || 'normal',
+          selectedPageCount,
+          copies,
+        });
+
+        const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
+        const storedFileName = `${crypto.randomUUID()}${sig.ext}`;
+        await store.saveUploadedBuffer(storedFileName, buffer);
+
+        const safeFileName = buildSafeFilename(
+          String(body.fileName || (originalJob ? `edited-${originalJob.fileName}` : `csc-edited${sig.ext}`)),
+          sig.ext
+        );
+        const agentAlive = store.getAgentStatus().connected;
+        const job = await store.createJob({
+          idempotencyKey: sanitizeDisplayText(body.idempotencyKey, 96) || crypto.randomUUID(),
+          customerTokenHash: originalJob?.customerTokenHash || '',
+          customerName: originalJob?.customerName || sanitizeDisplayText(body.customerName, 80) || 'CSC Operator Edit',
+          mobileNumber: originalJob?.mobileNumber || '',
+          fileName: safeFileName,
+          storedFileName,
+          fileDeleted: false,
+          fileSize: buffer.length,
+          mimeType: sig.mimeType,
+          sha256,
+          totalDocumentPages,
+          pageSelection,
+          pageRange: normalizedRange,
+          selectedPageCount,
+          copies,
+          paperSize,
+          colorMode,
+          duplex,
+          orientation,
+          priority: originalJob?.priority || 'normal',
+          printerName: sanitizeDisplayText(body.printerName, 128) || store.getAgentStatus().defaultPrinter || 'Default Printer',
+          instructions: sanitizeDisplayText(body.instructions, 300),
+          pricePerPage: pricing.pricePerPage,
+          subtotal: pricing.subtotal,
+          urgentFee: pricing.urgentFee,
+          totalPrice: pricing.totalPrice,
+          currency: 'INR',
+          paymentStatus: originalJob?.paymentStatus || 'unpaid',
+          paymentRef: originalJob?.paymentRef || '',
+          status: 'pending',
+          sourceMode: originalJob?.sourceMode || 'local',
+          statusNote: agentAlive
+            ? 'Edited copy confirmed by operator & queued for Windows Print Agent.'
+            : 'Edited copy confirmed by operator. Waiting for Windows Print Agent to connect.',
+          errorMessage: '',
+          customWidthMm:
+            paperSize === 'Custom'
+              ? Math.max(50, Math.min(600, Number(body.customWidthMm) || 210))
+              : undefined,
+          customHeightMm:
+            paperSize === 'Custom'
+              ? Math.max(50, Math.min(900, Number(body.customHeightMm) || 297))
+              : undefined,
+          scaleMode,
+          marginMm,
+          printQuality,
+          editedFromJobId: originalJob?.id,
+          operatorConfirmedAt: Date.now(),
+        });
+
+        res.status(201).json({job: store.sanitizeJobForOperator(job)});
+      } catch (err) {
+        console.error('[CSC] send-edited failed:', err);
+        res.status(500).json({error: 'Could not queue edited print job.'});
+      }
+    }
+  );
 
   app.get('/api/csc/operator/reports/csv', requireOperator, (req, res) => {
     const dateParam = typeof req.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date)

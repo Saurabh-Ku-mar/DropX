@@ -113,7 +113,8 @@ async function submitToWindowsSpooler(filePath, job) {
     settings.push(job.colorMode === 'color' ? 'color' : 'monochrome');
     settings.push(job.duplex === 'double' ? 'duplex' : 'simplex');
     settings.push(job.orientation === 'landscape' ? 'landscape' : 'portrait');
-    if (['A4', 'A5', 'Legal', 'Letter'].includes(job.paperSize)) {
+    settings.push(job.scaleMode === 'actual' ? 'noscale' : 'fit');
+    if (['A4', 'A3', 'A5', 'Legal', 'Letter'].includes(job.paperSize)) {
       settings.push(`paper=${job.paperSize}`);
     }
 

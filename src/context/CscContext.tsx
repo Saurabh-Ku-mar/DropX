@@ -1,13 +1,39 @@
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
 import {
+  type ColorMode,
   type CscOperationMode,
+  type DuplexMode,
   getSavedLocalBaseUrl,
   isPrivateHostname,
   type NetworkInfoResponse,
+  type OrientationMode,
+  type PaperSize,
   type PublicQueueSummary,
   resolveApiBaseUrl,
   setSavedLocalBaseUrl,
 } from '../lib/cscApi';
+
+export interface WorkspaceSourceJobMeta {
+  id: string;
+  tokenNumber: string;
+  customerName: string;
+  fileName: string;
+  paperSize: PaperSize;
+  colorMode: ColorMode;
+  duplex: DuplexMode;
+  orientation: OrientationMode;
+  copies: number;
+  pageSelection: 'all' | 'range';
+  pageRange: string;
+  printerName: string;
+  instructions: string;
+}
+
+export interface WorkspaceHandoffPayload {
+  file: File;
+  pageCount?: number;
+  sourceJob?: WorkspaceSourceJobMeta;
+}
 
 const DEFAULT_QUEUE: PublicQueueSummary = {
   paused: false,
@@ -32,6 +58,8 @@ interface CscContextValue {
   refreshNetworkInfo: () => Promise<boolean>;
   pendingPrintFile: {file: File; pageCount: number} | null;
   setPendingPrintFile: (payload: {file: File; pageCount: number} | null) => void;
+  pendingWorkspaceFile: WorkspaceHandoffPayload | null;
+  setPendingWorkspaceFile: (payload: WorkspaceHandoffPayload | null) => void;
   operatorToken: string | null;
   setOperatorToken: (token: string | null) => void;
   apiBaseUrl: string;
@@ -56,6 +84,7 @@ export const CscProvider: React.FC<{children: React.ReactNode}> = ({children}) =
   const [queueSummary, setQueueSummary] = useState<PublicQueueSummary>(DEFAULT_QUEUE);
   const [localBaseUrl, setLocalBaseUrlState] = useState<string>(() => getSavedLocalBaseUrl());
   const [pendingPrintFile, setPendingPrintFile] = useState<{file: File; pageCount: number} | null>(null);
+  const [pendingWorkspaceFile, setPendingWorkspaceFile] = useState<WorkspaceHandoffPayload | null>(null);
   // Operator bearer token kept strictly in JS memory (never persisted in localStorage)
   const [operatorToken, setOperatorToken] = useState<string | null>(null);
 
@@ -227,6 +256,8 @@ export const CscProvider: React.FC<{children: React.ReactNode}> = ({children}) =
         refreshNetworkInfo,
         pendingPrintFile,
         setPendingPrintFile,
+        pendingWorkspaceFile,
+        setPendingWorkspaceFile,
         operatorToken,
         setOperatorToken,
         apiBaseUrl,

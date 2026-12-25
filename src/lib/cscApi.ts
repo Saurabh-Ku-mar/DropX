@@ -1,4 +1,6 @@
-export type PaperSize = 'A4' | 'A5' | 'Legal' | 'Letter';
+export type PaperSize = 'A4' | 'A3' | 'A5' | 'Legal' | 'Letter' | 'Custom';
+export type ScaleMode = 'fit' | 'actual';
+export type PrintQuality = 'draft' | 'normal' | 'high';
 export type ColorMode = 'bw' | 'color';
 export type DuplexMode = 'single' | 'double';
 export type OrientationMode = 'portrait' | 'landscape';
@@ -10,6 +12,8 @@ export type CscOperationMode = 'local' | 'online';
 export interface PricingConfig {
   a4Bw: number;
   a4Color: number;
+  a3Bw?: number;
+  a3Color?: number;
   a5Bw: number;
   a5Color: number;
   legalBw: number;
@@ -20,6 +24,22 @@ export interface PricingConfig {
   urgentSurcharge: number;
   currency: 'INR';
 }
+
+export const DEFAULT_PRICING: PricingConfig = {
+  a4Bw: 3,
+  a4Color: 10,
+  a3Bw: 8,
+  a3Color: 25,
+  a5Bw: 2,
+  a5Color: 8,
+  legalBw: 5,
+  legalColor: 15,
+  letterBw: 3,
+  letterColor: 10,
+  duplexDiscountPercent: 10,
+  urgentSurcharge: 5,
+  currency: 'INR',
+};
 
 export interface CenterPublicConfig {
   centerName: string;
@@ -102,6 +122,13 @@ export interface PrintJobView {
   expiresAt: number;
   spoolerJobId?: string;
   attempts?: number;
+  customWidthMm?: number;
+  customHeightMm?: number;
+  scaleMode?: ScaleMode;
+  marginMm?: number;
+  printQuality?: PrintQuality;
+  editedFromJobId?: string;
+  operatorConfirmedAt?: number | null;
 }
 
 export interface PublicQueueSummary {
@@ -219,7 +246,10 @@ export function computeClientEstimate(
   }
 ): {pricePerPage: number; subtotal: number; urgentFee: number; totalPrice: number} {
   const key = `${params.paperSize.toLowerCase()}${params.colorMode === 'color' ? 'Color' : 'Bw'}` as keyof PricingConfig;
-  const baseUnit = Number(pricing[key] ?? pricing.a4Bw);
+  const fallbackA4 = params.colorMode === 'color' ? pricing.a4Color : pricing.a4Bw;
+  const fallbackA3 = params.paperSize === 'A3' ? (params.colorMode === 'color' ? 25 : 8) : fallbackA4;
+  const rawUnit = pricing[key];
+  const baseUnit = Number(rawUnit !== undefined ? rawUnit : fallbackA3);
   let effectiveUnit = baseUnit;
   if (params.duplex === 'double' && params.selectedPageCount > 1) {
     const discount = Math.max(0, Math.min(50, pricing.duplexDiscountPercent)) / 100;

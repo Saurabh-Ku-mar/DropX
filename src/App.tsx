@@ -69,6 +69,12 @@ const UpiDashboardPage = lazy(() =>
 const UpiAdminPage = lazy(() =>
   import('./pages/UpiAdminPage').then((m) => ({default: m.UpiAdminPage}))
 );
+const PdfEditorPage = lazy(() =>
+  import('./pages/PdfEditorPage').then((m) => ({default: m.PdfEditorPage}))
+);
+const CscWorkspacePage = lazy(() =>
+  import('./pages/CscWorkspacePage').then((m) => ({default: m.CscWorkspacePage}))
+);
 
 const RouteFallback: React.FC = () => (
   <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
@@ -410,7 +416,9 @@ export default function App() {
       <Route path={`${prefix}/blog`} element={<BlogPage />} />
       <Route path={`${prefix}/blog/:slug`} element={<BlogArticlePage />} />
       <Route path={`${prefix}/csc`} element={<CscHubPage />} />
+      <Route path={`${prefix}/csc/workspace`} element={<CscWorkspacePage />} />
       <Route path={`${prefix}/documents`} element={<DocumentToolsPage />} />
+      <Route path={`${prefix}/pdf-editor`} element={<PdfEditorPage />} />
       <Route path={`${prefix}/print`} element={<SmartPrintPage />} />
       <Route path={`${prefix}/customer`} element={<CustomerDashboardPage />} />
       <Route path={`${prefix}/operator`} element={<OperatorDashboardPage />} />

@@ -308,6 +308,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://dropx-six.vercel.app/documents" />
   </url>
   <url>
+    <loc>https://dropx-six.vercel.app/pdf-editor</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dropx-six.vercel.app/pdf-editor" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://dropx-six.vercel.app/hi/pdf-editor" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dropx-six.vercel.app/pdf-editor" />
+  </url>
+  <url>
+    <loc>https://dropx-six.vercel.app/hi/pdf-editor</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dropx-six.vercel.app/pdf-editor" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://dropx-six.vercel.app/hi/pdf-editor" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dropx-six.vercel.app/pdf-editor" />
+  </url>
+  <url>
     <loc>https://dropx-six.vercel.app/print</loc>
     <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -342,6 +360,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://dropx-six.vercel.app/csc" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://dropx-six.vercel.app/hi/csc" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://dropx-six.vercel.app/csc" />
+  </url>
+  <url>
+    <loc>https://dropx-six.vercel.app/csc/workspace</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dropx-six.vercel.app/csc/workspace" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://dropx-six.vercel.app/hi/csc/workspace" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dropx-six.vercel.app/csc/workspace" />
+  </url>
+  <url>
+    <loc>https://dropx-six.vercel.app/hi/csc/workspace</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dropx-six.vercel.app/csc/workspace" />
+    <xhtml:link rel="alternate" hreflang="hi" href="https://dropx-six.vercel.app/hi/csc/workspace" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dropx-six.vercel.app/csc/workspace" />
   </url>
   <url>
     <loc>https://dropx-six.vercel.app/blog/send-large-files-online</loc>

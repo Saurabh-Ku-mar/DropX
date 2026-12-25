@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
+import {useNavigate} from 'react-router-dom';
 import {
   AlertCircle,
   BarChart3,
@@ -6,6 +7,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FilePenLine,
   IndianRupee,
   KeyRound,
   LogOut,
@@ -55,8 +57,16 @@ interface DashboardPayload {
 }
 
 export const OperatorDashboardPage: React.FC = () => {
-  const {t} = useI18n();
-  const {apiBaseUrl, operatorToken, setOperatorToken, networkInfo, refreshNetworkInfo} = useCsc();
+  const {t, localizePath} = useI18n();
+  const navigate = useNavigate();
+  const {
+    apiBaseUrl,
+    operatorToken,
+    setOperatorToken,
+    networkInfo,
+    refreshNetworkInfo,
+    setPendingWorkspaceFile,
+  } = useCsc();
 
   const [authLoading, setAuthLoading] = useState(true);
   const [needsSetup, setNeedsSetup] = useState(false);
@@ -230,6 +240,41 @@ export const OperatorDashboardPage: React.FC = () => {
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not open file.');
+    }
+  };
+
+  const handleOpenInStudio = async (job: PrintJobView) => {
+    if (!operatorToken) return;
+    setActionError(null);
+    try {
+      const res = await fetch(`${apiBaseUrl}/api/csc/operator/jobs/${encodeURIComponent(job.id)}/file`, {
+        headers: {Authorization: `Bearer ${operatorToken}`},
+      });
+      if (!res.ok) throw new Error('Customer file is unavailable or already auto-deleted.');
+      const blob = await res.blob();
+      const file = new File([blob], job.fileName, {type: job.mimeType || blob.type || 'application/pdf'});
+      setPendingWorkspaceFile({
+        file,
+        pageCount: job.totalDocumentPages,
+        sourceJob: {
+          id: job.id,
+          tokenNumber: job.tokenNumber,
+          customerName: job.customerName,
+          fileName: job.fileName,
+          paperSize: job.paperSize,
+          colorMode: job.colorMode,
+          duplex: job.duplex,
+          orientation: job.orientation,
+          copies: job.copies,
+          pageSelection: job.pageSelection,
+          pageRange: job.pageRange,
+          printerName: job.printerName,
+          instructions: job.instructions,
+        },
+      });
+      navigate(localizePath('/csc/workspace'));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not load file into Desktop Studio.');
     }
   };
 
@@ -580,6 +625,11 @@ export const OperatorDashboardPage: React.FC = () => {
                         {job.priority === 'urgent' && (
                           <span className="text-xs font-bold text-red-600 dark:text-red-400">URGENT</span>
                         )}
+                        {job.editedFromJobId && (
+                          <span className="rounded border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-700 dark:text-[#06B6D4]">
+                            EDITED OUTPUT
+                          </span>
+                        )}
                       </div>
                       <p className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">{job.fileName}</p>
                       <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
@@ -600,14 +650,24 @@ export const OperatorDashboardPage: React.FC = () => {
 
                     <div className="flex flex-wrap gap-2">
                       {!job.fileDeleted && (
-                        <button
-                          type="button"
-                          onClick={() => void handleViewJobFile(job)}
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-[#0B1220] cursor-pointer"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          {t.operator.viewFile}
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void handleOpenInStudio(job)}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-cyan-600 px-3 text-xs font-bold text-white hover:bg-cyan-500 dark:bg-[#06B6D4] dark:text-[#070B14] cursor-pointer"
+                          >
+                            <FilePenLine className="h-3.5 w-3.5" />
+                            Edit &amp; Print
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleViewJobFile(job)}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold dark:border-slate-700 dark:bg-[#0B1220] cursor-pointer"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            {t.operator.viewFile}
+                          </button>
+                        </>
                       )}
                       {job.paymentStatus !== 'paid' && (
                         <button
@@ -803,6 +863,8 @@ export const OperatorDashboardPage: React.FC = () => {
                 [
                   ['a4Bw', 'A4 B&W'],
                   ['a4Color', 'A4 Color'],
+                  ['a3Bw', 'A3 B&W'],
+                  ['a3Color', 'A3 Color'],
                   ['a5Bw', 'A5 B&W'],
                   ['a5Color', 'A5 Color'],
                   ['legalBw', 'Legal B&W'],
@@ -819,7 +881,7 @@ export const OperatorDashboardPage: React.FC = () => {
                     type="number"
                     step="0.5"
                     min={0}
-                    value={pricingForm[key]}
+                    value={pricingForm[key] ?? (key === 'a3Bw' ? 8 : key === 'a3Color' ? 25 : 0)}
                     onChange={(e) => setPricingForm({...pricingForm, [key]: Number(e.target.value)})}
                     className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-sm dark:border-slate-700 dark:bg-[#0B1220]"
                   />

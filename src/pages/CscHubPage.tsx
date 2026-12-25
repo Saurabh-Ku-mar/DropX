@@ -4,6 +4,8 @@ import {motion} from 'motion/react';
 import {
   ArrowRight,
   Clock,
+  FilePenLine,
+  Monitor,
   PauseCircle,
   Printer,
   QrCode,
@@ -72,10 +74,24 @@ export const CscHubPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            to={localizePath('/upi')}
+            to={localizePath('/csc/workspace')}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-cyan-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-cyan-500 dark:bg-[#06B6D4] dark:text-[#070B14] dark:hover:bg-cyan-400"
+          >
+            <Monitor className="h-4 w-4" />
+            <span>CSC Desktop Studio</span>
+          </Link>
+          <Link
+            to={localizePath('/pdf-editor')}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-50/70 px-4 text-xs font-semibold text-cyan-800 hover:border-cyan-500/70 dark:bg-cyan-500/10 dark:text-[#06B6D4]"
           >
-            <QrCode className="h-4 w-4" />
+            <FilePenLine className="h-4 w-4" />
+            <span>PDF Editor</span>
+          </Link>
+          <Link
+            to={localizePath('/upi')}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:border-cyan-500/50 dark:border-slate-700 dark:bg-[#101A2B] dark:text-slate-200"
+          >
+            <QrCode className="h-4 w-4 text-cyan-600 dark:text-[#06B6D4]" />
             <span>DropX UPI</span>
           </Link>
           <Link
@@ -91,6 +107,29 @@ export const CscHubPage: React.FC = () => {
       <CscModeSwitcher showUrlConfig />
 
       {qrTargetUrl && <LocalQrBanner targetUrl={qrTargetUrl} />}
+
+      {/* Featured Desktop Workspace Banner */}
+      <Link
+        to={localizePath('/csc/workspace')}
+        className="glass-card group flex flex-col justify-between gap-4 rounded-2xl border border-cyan-500/40 bg-gradient-to-r from-cyan-50/90 via-white to-blue-50/70 p-6 transition-all hover:border-cyan-500/75 sm:flex-row sm:items-center dark:from-cyan-500/12 dark:via-[#101A2B] dark:to-blue-500/10"
+      >
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-600 text-white shadow-md dark:bg-[#06B6D4] dark:text-[#070B14]">
+            <Monitor className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="font-display text-lg font-extrabold text-slate-900 dark:text-[#F8FAFC]">
+              CSC Document &amp; Image Studio
+            </h2>
+            <p className="max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-[#94A3B8]">
+              Windows-style desktop workspace for PDF editing, signatures, merge/split, image enhancement, background tools, A4 passport photo sheets, and full print preview before sending to the Windows Print Agent.
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl bg-cyan-600 px-5 text-xs font-bold text-white transition-transform group-hover:translate-x-0.5 dark:bg-[#06B6D4] dark:text-[#070B14]">
+          Launch Studio <ArrowRight className="h-4 w-4" />
+        </span>
+      </Link>
 
       {/* Quick CSC Service Cards */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
